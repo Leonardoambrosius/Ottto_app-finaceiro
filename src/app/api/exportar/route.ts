@@ -1,20 +1,10 @@
 import { METHODS } from "@/lib/categories";
-import { createClient } from "@/lib/supabase/server";
-import type { Transaction } from "@/lib/types";
+import { getContext } from "@/lib/store";
 
 // LGPD: a pessoa pode baixar todos os próprios dados.
 export async function GET() {
-  const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-  if (!claims?.claims?.sub) return new Response("Não autorizado", { status: 401 });
-
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("id, kind, amount_cents, category, description, method, occurred_on, source")
-    .order("occurred_on", { ascending: false })
-    .returns<Transaction[]>();
-  if (error) return new Response("Erro ao exportar", { status: 500 });
-
+  const { store } = await getContext();
+  const data = await store.listTransactions({ limit: 100000 });
   const cell = (v: string) => {
     const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v; // evita fórmulas ao abrir no Excel
     return `"${safe.replace(/"/g, '""')}"`;

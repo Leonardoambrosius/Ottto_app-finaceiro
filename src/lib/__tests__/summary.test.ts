@@ -12,6 +12,7 @@ const profile: Profile = {
   goal_target_cents: 1500000,
   goal_saved_cents: 930000,
   onboarded: true,
+  memories: [],
 };
 
 let n = 0;

@@ -15,7 +15,7 @@ const STEPS: { mood: Mood; title: string; text: string }[] = [
   { mood: "normal", title: "Como posso te chamar?", text: "É só para eu falar com você direitinho." },
   { mood: "pensando", title: "Quanto entra por mês?", text: "Mais ou menos. Não precisa ser exato." },
   { mood: "feliz", title: "Quanto você quer gastar por mês, no máximo?", text: "Eu te aviso quando estiver chegando perto." },
-  { mood: "comemorando", title: "Tudo pronto!", text: "Agora é só anotar seus gastos falando e me perguntar o que quiser. Por exemplo: \"Quanto eu gastei esse mês?\"" },
+  { mood: "comemorando", title: "Tudo pronto!", text: "Agora é só me contar seus gastos falando e perguntar o que quiser. Por exemplo: \"Onde estou gastando mais?\"" },
 ];
 
 export function Onboarding() {
@@ -24,6 +24,7 @@ export function Onboarding() {
   const [name, setName] = useState("");
   const [income, setIncome] = useState<IncomeRange | null>(null);
   const [limit, setLimit] = useState("");
+  const [sample, setSample] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const s = STEPS[step];
@@ -43,6 +44,7 @@ export function Onboarding() {
         name,
         income_range: income ?? "2k_5k",
         monthly_limit_cents: limit.trim() ? parseBRL(limit) ?? 0 : 0,
+        sample,
       });
       if (r.ok) {
         router.replace("/");
@@ -118,6 +120,16 @@ export function Onboarding() {
             </p>
           )}
         </div>
+      )}
+
+      {last && (
+        <label className="card flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-[16px]">
+          <input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} className="h-5 w-5 accent-[#2B2620]" />
+          <span>
+            <strong>Começar com 3 meses de dados de exemplo</strong>
+            <span className="block text-[14px] text-muted">Bom para testar e demonstrar. Dá para apagar depois em Ajustes.</span>
+          </span>
+        </label>
       )}
 
       <div className="mt-auto flex flex-col gap-2.5">

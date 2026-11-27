@@ -1,8 +1,8 @@
 import { BottomNav } from "@/components/BottomNav";
-import { getOnboardedSession } from "@/lib/data";
+import { getOnboardedContext } from "@/lib/store";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  await getOnboardedSession();
+  await getOnboardedContext();
   return (
     <>
       {children}

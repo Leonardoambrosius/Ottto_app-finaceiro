@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
-import { deleteAccount, saveSettings } from "@/app/actions";
-import { btnPrimary, input } from "@/components/ui";
+import { useRouter } from "next/navigation";
+import { useActionState, useTransition } from "react";
+import { deleteAccount, forgetMemory, loadSampleData, saveSettings } from "@/app/actions";
+import { btnPrimary, btnSecondary, input } from "@/components/ui";
 
 type Initial = { name: string; monthly_limit: string; goal_name: string; goal_target: string; goal_saved: string };
 
@@ -44,14 +45,44 @@ export function SettingsForm({ initial }: { initial: Initial }) {
   );
 }
 
-export function DeleteAccount() {
+export function ForgetButton({ fact }: { fact: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <button disabled={pending} onClick={() => start(async () => { await forgetMemory(fact); })} className="min-h-11 flex-none px-2 text-[14px] font-bold text-link disabled:opacity-50">
+      Esquecer
+    </button>
+  );
+}
+
+export function SampleDataButton() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <button
+      disabled={pending}
+      className={btnSecondary}
+      onClick={() => {
+        if (!confirm("Isso troca todos os seus lançamentos por 3 meses de dados de exemplo e começa uma conversa nova. Continuar?")) return;
+        start(async () => {
+          const r = await loadSampleData();
+          if (r.ok) router.push("/");
+          else alert(r.error);
+        });
+      }}
+    >
+      {pending ? "Carregando…" : "Carregar 3 meses de dados de exemplo"}
+    </button>
+  );
+}
+
+export function DeleteAccount({ demo }: { demo: boolean }) {
   const [state, action, pending] = useActionState(deleteAccount, null);
   return (
     <details className="card p-5">
-      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-bold text-danger">Apagar minha conta</summary>
+      <summary className="min-h-11 cursor-pointer content-center text-[15px] font-bold text-danger">{demo ? "Apagar tudo e recomeçar" : "Apagar minha conta"}</summary>
       <form action={action} className="mt-3 flex flex-col gap-3">
         <p className="text-[15px] text-muted">
-          Isso apaga sua conta e todos os seus lançamentos para sempre. Não dá para desfazer. Para confirmar, escreva <strong className="text-ink">APAGAR</strong>.
+          {demo ? "Isso apaga todos os dados da demonstração e volta para as boas-vindas." : "Isso apaga sua conta, seus lançamentos e conversas para sempre. Não dá para desfazer."} Para confirmar, escreva <strong className="text-ink">APAGAR</strong>.
         </p>
         <label htmlFor="confirm" className="sr-only">Escreva APAGAR para confirmar</label>
         <input id="confirm" name="confirm" autoComplete="off" className={input} />

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { IconBack } from "@/components/icons";
 import { Page, Title } from "@/components/ui";
 import { METHODS } from "@/lib/categories";
-import { getTransactionsBetween } from "@/lib/data";
+import { getContext } from "@/lib/store";
 import { dayLabel, monthName, todayISO } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
 import type { Transaction } from "@/lib/types";
@@ -21,7 +21,8 @@ export default async function ExtratoPage({ searchParams }: { searchParams: Prom
   const current = todayISO().slice(0, 7);
   const { mes } = await searchParams;
   const ym = mes && /^\d{4}-(0[1-9]|1[0-2])$/.test(mes) && mes <= current ? mes : current;
-  const txs = await getTransactionsBetween(`${ym}-01`, `${shiftMonth(ym, 1)}-01`);
+  const { store } = await getContext();
+  const txs = await store.listTransactions({ from: `${ym}-01`, to: `${ym}-31` });
 
   const gastos = txs.filter((t) => t.kind === "gasto").reduce((s, t) => s + t.amount_cents, 0);
   const entradas = txs.filter((t) => t.kind === "entrada").reduce((s, t) => s + t.amount_cents, 0);
@@ -57,7 +58,7 @@ export default async function ExtratoPage({ searchParams }: { searchParams: Prom
       {txs.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 p-6 text-center">
           <p className="text-[17px]">Nada anotado neste mês ainda.</p>
-          <Link href="/anotar" className="font-bold text-link underline">Anotar um gasto</Link>
+          <Link href="/" className="font-bold text-link underline">Contar um gasto para o Otto</Link>
         </div>
       ) : (
         [...byDay].map(([day, items]) => (

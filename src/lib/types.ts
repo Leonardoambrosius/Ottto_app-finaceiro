@@ -9,6 +9,7 @@ export type Profile = {
   goal_target_cents: number | null;
   goal_saved_cents: number;
   onboarded: boolean;
+  memories: string[];
 };
 
 export type Transaction = {

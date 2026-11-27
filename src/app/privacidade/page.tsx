@@ -15,6 +15,7 @@ export default function PrivacidadePage() {
       <ul className="list-disc pl-5">
         <li>Seu e-mail, para você entrar na conta.</li>
         <li>O que você informa no app: nome, faixa de renda, limite mensal, meta e os gastos e entradas que você anota.</li>
+        <li>O histórico das suas conversas com o Otto e as preferências que você pede para ele lembrar (você vê e apaga essas memórias em Ajustes).</li>
       </ul>
       <p>Não pedimos senha de banco, CPF ou dados de cartão.</p>
 
@@ -24,7 +25,7 @@ export default function PrivacidadePage() {
       <h2 className="text-xl font-extrabold">Voz e inteligência artificial</h2>
       <p>
         Quando você fala, o reconhecimento de voz é feito pelo seu navegador (Google no Chrome, Apple no Safari), que transforma o áudio em texto.
-        O Otto não grava nem guarda o áudio. O texto da sua fala ou pergunta, junto com os seus lançamentos, é enviado à Anthropic
+        O Otto não grava nem guarda o áudio. O texto da sua fala ou pergunta, o histórico da conversa e os dados que o Otto consulta para responder são enviados à Anthropic
         (empresa do modelo de IA Claude, nos Estados Unidos) só para gerar a resposta.
       </p>
 

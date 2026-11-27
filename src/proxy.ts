@@ -5,6 +5,8 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 const PUBLIC_PATHS = ["/entrar", "/privacidade"];
 
 export async function proxy(request: NextRequest) {
+  // Modo demonstração (sem Supabase): não há login.
+  if (!SUPABASE_URL || process.env.OTTO_DEMO === "1") return NextResponse.next();
   let response = NextResponse.next({ request });
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {

@@ -8,12 +8,6 @@ export function Bar({ pct, tone = "sun" }: { pct: number; tone?: "sun" | "leaf" 
   );
 }
 
-export function toneForPct(pct: number | null): "sun" | "leaf" | "clay" {
-  if (pct === null || pct < 80) return "leaf";
-  if (pct <= 100) return "sun";
-  return "clay";
-}
-
 export function Page({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[600px] flex-col gap-5 px-5 pt-5 pb-28">{children}</main>

@@ -1,25 +1,33 @@
-import { getMonthSnapshot, getSession } from "@/lib/data";
+import { messagesToEvents } from "@/lib/agent/events";
+import { previousMonthStart, todayISO } from "@/lib/dates";
 import { formatBRL } from "@/lib/money";
-import { moodFor, type Snapshot } from "@/lib/summary";
-import { Conversa } from "./Conversa";
+import { getOnboardedContext } from "@/lib/store";
+import { buildSnapshot, moodFor, type Snapshot } from "@/lib/summary";
+import { Chat } from "./Chat";
 
 function greeting(s: Snapshot, name: string | null): string {
   const oi = name ? `Oi, ${name.split(" ")[0]}!` : "Oi!";
-  if (!s.hasData) return `${oi} Me conta seu primeiro gasto em "Anotar", ou me pergunte o que quiser.`;
-  if (s.limitPct === null) return `${oi} Você gastou ${formatBRL(s.spentCents)} em ${s.month} até agora.`;
-  if (s.limitPct >= 100) return `Ops, passou ${formatBRL(-s.remainingCents!)} do limite de ${s.month}. Vamos ver onde dá para segurar?`;
-  if (s.limitPct >= 85) return `Atenção: você já usou ${s.limitPct}% do limite. Ainda cabem ${formatBRL(s.remainingCents!)} até o fim do mês.`;
-  return `${oi} Você usou ${s.limitPct}% do limite de ${s.month}. Tudo sob controle.`;
-}
-
-function suggestions(s: Snapshot): string[] {
-  const list = ["Quanto eu gastei este mês?", "Onde estou gastando mais?", "Posso gastar R$ 200 no fim de semana?"];
-  list.push(s.goal.targetCents ? "Quanto falta para minha meta?" : "Gastei mais que no mês passado?");
-  return list;
+  if (!s.hasData) return `${oi} Me conta um gasto ("gastei 30 de Uber ontem") ou me pergunte qualquer coisa sobre o seu dinheiro.`;
+  if (s.limitPct === null) return `${oi} Você gastou ${formatBRL(s.spentCents)} em ${s.month} até agora. Em que posso ajudar?`;
+  if (s.limitPct >= 100) return `${oi} Você passou ${formatBRL(-s.remainingCents!)} do limite de ${s.month}. Quer ver onde dá para segurar?`;
+  if (s.limitPct >= 85) return `${oi} Você já usou ${s.limitPct}% do limite de ${s.month}. Quer que eu projete como o mês vai fechar?`;
+  return `${oi} Você usou ${s.limitPct}% do limite de ${s.month}. Em que posso ajudar?`;
 }
 
 export default async function ConversaPage() {
-  const { profile } = await getSession();
-  const { snapshot } = await getMonthSnapshot();
-  return <Conversa greeting={greeting(snapshot, profile.name)} mood={moodFor(snapshot)} suggestions={suggestions(snapshot)} />;
+  const { store, profile } = await getOnboardedContext();
+  const today = todayISO();
+  const [txs, conversation] = await Promise.all([
+    store.listTransactions({ from: previousMonthStart(today) }),
+    store.getConversation(),
+  ]);
+  const snapshot = buildSnapshot(profile, txs, today);
+  return (
+    <Chat
+      key={conversation.id}
+      initialEvents={messagesToEvents(conversation.messages)}
+      greeting={greeting(snapshot, profile.name)}
+      mood={moodFor(snapshot)}
+    />
+  );
 }

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconChat, IconGear, IconList, IconPlus } from "./icons";
+import { IconChat, IconGear, IconList } from "./icons";
 
 const ITEMS = [
   { href: "/", label: "Conversa", Icon: IconChat },
-  { href: "/anotar", label: "Anotar", Icon: IconPlus },
   { href: "/extrato", label: "Extrato", Icon: IconList },
   { href: "/ajustes", label: "Ajustes", Icon: IconGear },
 ];

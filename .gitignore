@@ -44,3 +44,7 @@ next-env.d.ts
 # supabase local
 supabase/.branches
 supabase/.temp
+
+# avaliação e modo demonstração
+eval/resultados/
+.data/

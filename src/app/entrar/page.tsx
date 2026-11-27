@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { DEMO_MODE } from "@/lib/store";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = { title: "Entrar" };
 
 export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ apagada?: string }> }) {
+  if (DEMO_MODE) redirect("/");
   const { apagada } = await searchParams;
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-[560px] flex-col gap-6 px-5 py-8">
