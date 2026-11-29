@@ -11,7 +11,8 @@ from pathlib import Path
 import pytest
 
 from otto_ia.armazem import Armazem
-from otto_ia.dialogo import Limiares, _quer_apagar, _seguranca
+from otto_ia import respostas
+from otto_ia.dialogo import Limiares, _quer_apagar, _quer_editar, _seguranca
 from otto_ia.pipeline import Otto
 from otto_ia.preprocessamento import preprocessar
 from otto_ia.respostas import brl
@@ -931,7 +932,13 @@ _MENSAGENS = ["exclui uber 30", "deleta uber 30", "apagar uber 30,68", "desfaz m
               "tira o netflix de 44", "retira uber 30", "apaga 80", "1", "2", "o 2", "o segundo", "1 e 2", "sim 1",
               "80", "numero 3", "nº 2", "o de 33,44", "pode 1",
               "cancela uber 30", "cancelar netflix 44", "anula netflix 44", "anula o uber de 30",
-              "esquece o uber de 30", "estorna uber 30", "elimina netflix 44", "estorna 2"]
+              "esquece o uber de 30", "estorna uber 30", "elimina netflix 44", "estorna 2",
+              # T-002: verbos novos, editar, pergunta, quantidade, agradecimento, cancela/anula com número
+              "desconsidera o uber de 30", "desconsiderar o netflix 44", "ignora o netflix 44", "limpa o uber de 30",
+              "limpar o netflix 44", "some com o uber de 30", "joga fora o uber de 30", "tira fora o netflix 44",
+              "corrige o lançamento", "edita o uber de 30", "altera o uber de 30 para 40", "muda o lançamento",
+              "errei", "e o uber de 30?", "e a netflix?", "comprei 2 pães", "comprei 3 cervejas",
+              "ok obrigado", "valeu", "cancela o 2", "anula o 2", "anula"]
 
 
 @pytest.mark.parametrize("pend", list(_PENDENCIAS))
@@ -989,3 +996,192 @@ def test_escolher_apagar_estorna_2_escolhe_com_confirmacao(real):
     rs, estado = conversa(otto, "apaga uber 33", "estorna 2")
     assert rs[1].decisao == "confirmar" and estado.pendencia["tipo"] == "confirmar_apagar"
     assert rs[1].registrados == [] and _ids(otto) == antes
+
+
+# ---------- T-002: limitações conhecidas ----------
+
+@pytest.mark.parametrize("fala", ["cancelei a netflix, gastei 30 no uber", "fui no mercado e gastei 30 no uber"])
+def test_t002_1_valor_fica_com_o_comerciante_da_mesma_oracao(real, fala):
+    (r,), _ = conversa(real(), fala)
+    assert [(x["amount_cents"], x["category"]) for x in r.registrados] == [(3000, "Transporte")]
+
+
+def test_t002_1_dois_itens_da_spec_continuam_corretos(real):
+    (r,), _ = conversa(real(), "32 de uber ontem e 58 no ifood hoje")
+    assert [(x["amount_cents"], x["category"]) for x in r.registrados] == [
+        (3200, "Transporte"), (5800, "Restaurantes e delivery")]
+
+
+@pytest.mark.parametrize("fala", ["comprei 2 pães", "comprei 3 cervejas"])
+def test_t002_2_quantidade_nao_grava_e_pergunta_o_valor(real, fala):
+    otto = real()
+    antes = _ids(otto)
+    (r,), estado = conversa(otto, fala)
+    assert r.registrados == [] and _ids(otto) == antes
+    assert r.decisao == "perguntar" and estado.pendencia["tipo"] == "falta_valor"
+
+
+def test_t002_2_quantidade_e_depois_o_valor_grava_so_o_valor_dito(real):
+    rs, _ = conversa(real(), "comprei 2 pães", "foi 12")
+    assert [x["amount_cents"] for x in rs[1].registrados] == [1200]
+
+
+def test_t002_2_quantidade_com_valor_grava_o_valor(real):
+    (r,), _ = conversa(real(), "paguei 2 cafés de 5 reais")  # shortcut no código: total x unitário é ambíguo
+    assert [x["amount_cents"] for x in r.registrados] == [500]
+
+
+def test_t002_2_gastei_2_no_uber_continua_gravando(real):
+    (r,), _ = conversa(real(), "gastei 2 no uber")
+    assert [x["amount_cents"] for x in r.registrados] == [200]
+
+
+@pytest.mark.parametrize("fala", ["desconsidera o uber de 30", "desconsiderar o uber de 30", "ignora o netflix 44",
+                                  "ignorar o netflix 44", "limpa o uber de 30", "limpar o uber de 30",
+                                  "some com o uber de 30", "joga fora o uber de 30", "tira fora o uber de 30"])
+def test_t002_3_verbos_novos_vao_para_apagar_sem_gravar(real, fala):
+    otto = real()
+    antes = _ids(otto)
+    (r,), estado = conversa(otto, fala)
+    assert r.registrados == [] and _ids(otto) == antes
+    assert r.intencao == "apagar_lancamento" and r.decisao in ("confirmar", "responder", "perguntar")
+
+
+@pytest.mark.parametrize("fala", ["corrige o lançamento", "corrigir o lançamento", "edita o lançamento do uber",
+                                  "editar o uber de 30", "altera o uber de 30 para 40", "alterar o lançamento",
+                                  "muda o lançamento", "mudar o valor do uber para 40", "errei", "errei o valor"])
+def test_t002_3_editar_responde_fora_do_escopo_sem_gravar(real, fala):
+    otto = real()
+    antes = _ids(otto)
+    (r,), estado = conversa(otto, fala)
+    assert r.texto == respostas.EDICAO and r.registrados == [] and _ids(otto) == antes
+    assert estado.pendencia is None
+
+
+@pytest.mark.parametrize("fala", ["corrigi o uber", "limpei a casa e gastei 50", "mudei o plano e gastei 50"])
+def test_t002_3_passado_nao_conta_como_apagar_nem_editar(fala):
+    tokens = preprocessar(fala).tokens
+    assert not _quer_apagar(tokens) and not _quer_editar(tokens)
+
+
+def test_t002_3_limpei_a_casa_ainda_grava(real):
+    (r,), _ = conversa(real(), "limpei a casa e gastei 50")
+    assert [x["amount_cents"] for x in r.registrados] == [5000]
+
+
+def test_t002_3_editar_durante_pendencia_de_valor_nao_grava(real):
+    otto = real()
+    antes = _ids(otto)
+    rs, _ = conversa(otto, "fui no mercado", "corrige o lançamento 30")
+    assert rs[1].registrados == [] and _ids(otto) == antes
+
+
+def test_t002_4_dois_valores_na_resposta_de_valor_nao_perde_nenhum(real):
+    # decisão: pergunta qual dos dois; a pendência continua e nada é gravado
+    otto = real()
+    antes = _ids(otto)
+    rs, estado = conversa(otto, "fui no mercado", "gastei 30 e 20")
+    assert rs[1].registrados == [] and _ids(otto) == antes and rs[1].decisao == "perguntar"
+    assert "R$ 30,00" in rs[1].texto and "R$ 20,00" in rs[1].texto
+    assert estado.pendencia["tipo"] == "falta_valor"
+    r, _ = otto.responder("30", estado, HOJE)
+    assert [(x["amount_cents"], x["category"]) for x in r.registrados] == [(3000, "Mercado e comida")]
+
+
+def test_t002_5_dia_inexistente_em_um_dos_itens_nao_grava_nada(real):
+    # decisão: avisa e não grava nenhum (atômico); o usuário manda de novo com a data certa
+    otto = real()
+    antes = _ids(otto)
+    (r,), estado = conversa(otto, "gastei 50 dia 5 e 30 dia 31")
+    assert r.registrados == [] and _ids(otto) == antes and "dia 31" in r.texto
+    assert estado.pendencia is None
+
+
+def test_t002_5_dois_dias_validos_gravam_sem_descricao_dia(real):
+    (r,), _ = conversa(real(), "gastei 50 dia 5 e 30 dia 12")
+    assert [x["occurred_on"] for x in r.registrados] == ["2026-11-05", "2026-11-12"]
+    assert all("dia" not in x["description"].split() for x in r.registrados)
+
+
+@pytest.mark.parametrize("fala", ["e o uber de 30?", "e a netflix?", "e os uber de 30?", "quanto foi o uber de 30?"])
+def test_t002_6_pergunta_sem_verbo_de_registro_nao_grava(real, fala):
+    otto = real()
+    antes = _ids(otto)
+    (r,), estado = conversa(otto, fala)
+    assert r.registrados == [] and _ids(otto) == antes
+    assert not estado.pendencia or estado.pendencia["tipo"] != "falta_valor"
+
+
+def test_t002_6_com_verbo_de_registro_continua_gravando(real):
+    (r,), _ = conversa(real(), "e gastei 30 no uber?")
+    assert [x["amount_cents"] for x in r.registrados] == [3000]
+
+
+@pytest.mark.parametrize("fala", ["ok obrigado", "valeu", "obrigado", "obrigada", "ok valeu"])
+def test_t002_7_agradecimento_nao_confirma_apagar(fabrica, fala):
+    otto, _ = apaga_netflix(fabrica)
+    total = len(otto.armazem.listar())
+    rs, estado = conversa(otto, "apaga o netflix", fala)
+    assert len(otto.armazem.listar()) == total and "sim ou não" in rs[1].texto
+    assert estado.pendencia["tipo"] == "confirmar_apagar"
+
+
+@pytest.mark.parametrize("fala", ["sim", "pode", "ok", "pode apagar", "sim por favor"])
+def test_t002_7_confirmacoes_de_verdade_continuam_apagando(fabrica, fala):
+    otto, _ = apaga_netflix(fabrica)
+    total = len(otto.armazem.listar())
+    rs, _ = conversa(otto, "apaga o netflix", fala)
+    assert rs[1].texto.startswith("Apaguei") and len(otto.armazem.listar()) == total - 1
+
+
+@pytest.mark.parametrize("fala", ["quero juntar 5000 até 2026", "guardar 5000 para 2027"])
+def test_t002_8_ano_nao_vira_aporte_na_meta(real, fala):
+    otto = real()
+    otto.armazem.atualizar_perfil(goal_target_cents=0)
+    (r,), _ = conversa(otto, fala)
+    assert "2.026" not in r.texto and "2.027" not in r.texto
+
+
+def test_t002_8_ano_nao_atrapalha_registro(real):
+    (r,), _ = conversa(real(), "gastei 300 no mercado em 2026")
+    assert [x["amount_cents"] for x in r.registrados] == [30000]
+
+
+@pytest.mark.parametrize("fala", ["cancela o 2", "anula o 2"])
+def test_t002_9_cancela_e_anula_com_numero_escolhem_o_lancamento(real, fala):
+    otto = _otto_com_ubers(real)
+    antes = _ids(otto)
+    rs, estado = conversa(otto, "apaga uber 33", fala)
+    assert rs[1].decisao == "confirmar" and estado.pendencia["tipo"] == "confirmar_apagar"
+    assert _ids(otto) == antes
+
+
+@pytest.mark.parametrize("fala", ["cancela", "cancelar", "anula"])
+def test_t002_9_sozinho_cancela_a_pendencia(real, fala):
+    otto = _otto_com_ubers(real)
+    antes = _ids(otto)
+    rs, estado = conversa(otto, "apaga uber 33", fala)
+    assert estado.pendencia is None and "não apaguei" in rs[1].texto and _ids(otto) == antes
+
+
+# ---------- verbo de apagar na descrição do gasto ("pra limpar o sofá") ----------
+
+@pytest.mark.parametrize("frase,valor", [
+    ("paguei 80 pra limpar o sofá", 8000), ("gastei 50 para limpar o carro", 5000),
+    ("paguei 30 pra tirar xerox", 3000), ("gastei 20 pra cancelar o cartão", 2000),
+    ("paguei 100 pra remover a pintura", 10000),
+])
+def test_verbo_de_apagar_na_descricao_do_gasto_grava(fabrica, frase, valor):
+    otto = fabrica()
+    antes = len(otto.armazem.listar())
+    (r,), estado = conversa(otto, frase)
+    assert len(r.registrados) == 1 and len(otto.armazem.listar()) == antes + 1
+    assert r.registrados[0]["amount_cents"] == valor and not estado.pendencia
+
+
+@pytest.mark.parametrize("frase", ["limpa o uber de 30", "cancela uber 30", "apaga netflix 44"])
+def test_comando_direto_de_apagar_nao_grava(fabrica, frase):
+    otto = fabrica()
+    antes = len(otto.armazem.listar())
+    (r,), _ = conversa(otto, frase)
+    assert r.registrados == [] and len(otto.armazem.listar()) == antes

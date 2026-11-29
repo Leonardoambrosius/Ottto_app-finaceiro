@@ -87,3 +87,46 @@ def test_dinheiro_de_presente_nao_e_forma_de_pagamento(hoje):
 def test_mes_passado_em_janeiro(hoje):
     p = interpretar_periodo(preprocessar("gastos do mes passado").tokens, date(2027, 1, 15))
     assert p == (date(2026, 12, 1), date(2026, 12, 31))
+
+
+# ---------- T-002: limitações conhecidas (entidades) ----------
+
+@pytest.mark.parametrize("texto", ["cancelei a netflix, gastei 30 no uber", "fui no mercado e gastei 30 no uber"])
+def test_valor_fica_com_o_comerciante_da_mesma_oracao(texto, hoje):
+    (item,) = ent(texto, hoje).itens
+    assert (item.valor_centavos, item.categoria, item.descricao) == (3000, "Transporte", "Uber")
+
+
+def test_oracao_do_valor_sem_comerciante_usa_o_mais_proximo(hoje):
+    assert ent("no uber gastei 30", hoje).itens[0].categoria == "Transporte"
+    assert ent("netflix cancelado, uber 30", hoje).itens[0].categoria == "Transporte"
+
+
+def test_dois_itens_cada_um_com_a_sua_categoria(hoje):
+    itens = ent("32 de uber ontem e 58 no ifood hoje", hoje).itens
+    assert [(i.valor_centavos, i.categoria) for i in itens] == [(3200, "Transporte"), (5800, "Restaurantes e delivery")]
+
+
+@pytest.mark.parametrize("texto", ["comprei 2 pães", "comprei 3 cervejas", "comprei 12 pães"])
+def test_quantidade_nao_e_valor(texto, hoje):
+    assert ent(texto, hoje).itens == []
+
+
+def test_quantidade_com_valor_unitario_grava_o_valor(hoje):
+    # a quantidade (2) é ignorada; o valor é o de 5 reais
+    assert [i.valor_centavos for i in ent("paguei 2 cafés de 5 reais", hoje).itens] == [500]
+
+
+@pytest.mark.parametrize("texto,esperado", [("gastei 2 no uber", 200), ("gastei 2 reais", 200), ("paguei 15 uber", 1500)])
+def test_numero_pequeno_com_marca_ou_preposicao_continua_valor(texto, esperado, hoje):
+    assert ent(texto, hoje).itens[0].valor_centavos == esperado
+
+
+@pytest.mark.parametrize("texto", ["quero juntar 5000 ate 2026", "gastei 300 no mercado em 2026", "guardar 300 para 2027"])
+def test_ano_depois_de_em_ate_para_nao_e_valor(texto, hoje):
+    assert len(ent(texto, hoje).itens) == 1 and ent(texto, hoje).itens[0].valor_centavos in (30000, 500000)
+
+
+def test_descricao_nunca_e_a_palavra_dia(hoje):
+    for texto in ("gastei 50 dia 5 e 30 dia 12", "gastei 30 no dia 31/10"):
+        assert all("dia" not in i.descricao.split() for i in ent(texto, hoje).itens)

@@ -139,3 +139,14 @@ CANCELADO = "Tudo bem, não apaguei nada."
 NAO_ACHEI = "Não achei nenhum lançamento assim. Diga o nome, como \"apaga o netflix\"."
 PERGUNTA_APORTE = "Quanto você consegue guardar por mês? Diga só o valor."
 PERGUNTA_ALVO = "Quanto você quer juntar? Diga o valor da meta, por exemplo \"guardar 300 por mês para juntar 3000\"."
+
+EDICAO = "Ainda não sei editar um lançamento. Para corrigir, apague (ex.: \"apaga o uber de 30\") e registre de novo."
+SIM_OU_NAO = "Para apagar, responda sim ou não."
+PERGUNTA_NAO_REGISTRO = ("Isso parece uma pergunta, então não registrei nada. "
+                         "Para registrar, diga por exemplo \"gastei 30 no uber\".")
+
+
+def varios_valores(centavos: list[int]) -> str:
+    lista = " e ".join(brl(c) for c in centavos)
+    return (f"Vi mais de um valor ({lista}) e não sei qual é o desta compra. Responda só o valor certo; "
+            "se foram vários gastos, registre um por vez.")

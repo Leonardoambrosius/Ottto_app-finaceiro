@@ -16,7 +16,7 @@ from .armazem import LIMITE_CENTAVOS, Armazem
 from .classificador import LIMIARES_PADRAO, carregar_limiares
 from .conhecimento import BaseConhecimento
 from .entidades import CATEGORIAS_ENTRADA, Lexico, extrair_entidades, interpretar_data
-from .entidades import valores
+from .entidades import descricao_livre, segmentos, valores
 from .preprocessamento import preprocessar
 from .tipos import Decisao, Entidades, Estado, Intencao, Item, Passo, Preprocessado, Resposta
 
@@ -49,8 +49,9 @@ class Turno:
 
 # palavras usadas pelas regras (já sem acento, como saem do pré-processamento)
 _SIM = {"sim", "s", "pode", "isso", "confirmo", "confirma", "claro", "ok", "certo"}
-_CORTESIA = {"por", "favor", "pf", "obrigado", "obrigada", "valeu"}
-_CANCELA = {"deixa", "cancela", "cancelar", "esquece", "para"}
+_AGRADECE = {"obrigado", "obrigada", "valeu"}  # "ok obrigado" encerra a conversa, não confirma nada
+_CORTESIA = {"por", "favor", "pf"} | _AGRADECE
+_CANCELA = {"deixa", "cancela", "cancelar", "esquece", "para", "anula", "anular", "anule"}
 _PEDIDO = {"devo", "deveria", "indica", "indique", "recomenda", "recomende", "sugere", "sugira", "melhor",
            "comprar", "pedir", "contratar", "tomar"}  # sem "qual"/"vale": "qual a diferença entre..." é dúvida
 _INVEST = {"investir", "investimento", "investimentos", "acao", "acoes", "bolsa", "cripto", "criptomoeda",
@@ -68,14 +69,59 @@ _VERBO_APAGAR = {"apaga", "apague", "apagar", "exclui", "excluir", "exclua", "re
                  "deleta", "deletar", "desfaz", "desfazer", "remova", "delete", "tira", "tire", "tirar",
                  "retira", "retire", "retirar", "cancela", "cancelar", "cancele", "anula", "anular", "anule",
                  "esquece", "esquecer", "esqueca", "estorna", "estornar", "estorne",
-                 "elimina", "eliminar", "elimine"}  # só imperativo/infinitivo; sem "tirei"/"cancelei"/"estornei": passado não apaga
+                 "elimina", "eliminar", "elimine", "desconsidera", "desconsiderar", "desconsidere",
+                 "ignora", "ignorar", "ignore", "limpa", "limpar", "limpe"}  # só imperativo/infinitivo; sem "tirei"/"cancelei"/"limpei": passado não apaga
+_FRASE_APAGAR = {("some", "com"), ("joga", "fora"), ("jogar", "fora"), ("tira", "fora"), ("tirar", "fora")}
+# editar um lançamento não existe: o verbo só vale com um alvo ("o lançamento", "o valor") ou uma categoria ("o uber")
+_VERBO_EDITAR = {"corrige", "corrigir", "corrija", "edita", "editar", "edite", "altera", "alterar", "altere",
+                 "muda", "mudar", "mude"}  # só imperativo/infinitivo; "corrigi"/"mudei" é passado
+_ALVO_EDICAO = {"lancamento", "lancamentos", "registro", "gasto", "valor", "ultimo", "ultima", "entrada"}
 
 
 _REGISTRO = {"gastei", "paguei", "comprei", "recebi", "ganhei"}  # "gastei 2 no uber" grava mesmo durante "Qual apago?"
 
 
+def _sem_descricao(tokens: list[str]) -> list[str]:
+    """"paguei 80 pra limpar o sofá": com verbo de registro, o que vem depois de pra/para/pro/de/a fim de descreve o gasto."""
+    if not _REGISTRO & set(tokens):
+        return tokens
+    for i, x in enumerate(tokens):
+        if x in {"pra", "para", "pro", "de"} or tokens[i:i + 3] == ["a", "fim", "de"]:
+            return tokens[:i]
+    return tokens
+
+
+def _comando(tokens: list[str], verbos: set[str], completos: list[str]) -> bool:
+    """Há verbo de comando? Com verbo de registro e valor na frase, só vale no início de uma oração
+    ("gastei 30, apaga o uber"); no meio é descrição ("gastei 30 no mercado ignora o troco").
+    shortcut: a vírgula não sobrevive ao pré-processamento; início = começo, depois de "e" ou depois de número."""
+    if not (_REGISTRO & set(completos) and any(x[0].isdigit() for x in completos)):  # `tokens` pode vir cortado em "de"/"pra"
+        return bool(verbos & set(tokens))
+    return any(x in verbos and (i == 0 or tokens[i - 1] in {"e", "reais", "mil"} or tokens[i - 1][0].isdigit())
+               for i, x in enumerate(tokens))
+
+
 def _quer_apagar(tokens: list[str]) -> bool:
-    return bool(_VERBO_APAGAR & set(tokens))
+    completos, tokens = tokens, _sem_descricao(tokens)
+    return _comando(tokens, _VERBO_APAGAR, completos) or any(par in _FRASE_APAGAR for par in zip(tokens, tokens[1:]))
+
+
+def _quer_editar(tokens: list[str], lexico: Lexico | None = None, pergunta: bool = False) -> bool:
+    """Pedido de editar um lançamento: "errei" ou verbo de editar com alvo. Sem verbo de registro e sem "?", o verbo
+    de editar tem de abrir a frase: "vale a pena mudar o plano?" é dúvida, não edição.
+    Com verbo de registro ("gastei 30, errei o caminho") é registro, como antes de T-002."""
+    if _REGISTRO & set(tokens) or pergunta:
+        return False
+    t = set(tokens)
+    if "errei" in t:
+        return True
+    return tokens[:1] != [] and tokens[0] in _VERBO_EDITAR and bool(_ALVO_EDICAO & t or (lexico and lexico.buscar_categoria(tokens)))
+
+
+def _e_pergunta(texto: str, tokens: list[str]) -> bool:
+    """"e o uber de 30?": pergunta com "e o/e a/quanto" e sem verbo de registro é consulta, não lançamento."""
+    return ("?" in texto and not _REGISTRO & set(tokens)
+            and (tokens[:1] == ["quanto"] or (tokens[:1] == ["e"] and tokens[1:2] in (["o"], ["a"], ["os"], ["as"]))))
 
 
 def _seguranca(tokens: list[str]) -> str | None:
@@ -113,7 +159,7 @@ def _escolha(pre: Preprocessado, opcoes: list[str]) -> int | None:
 
 def _so_confirmacao(tokens: list[str]) -> bool:
     """A resposta inteira é "sim" (+ cortesia). "ok, quanto gastei?" não é confirmação."""
-    return bool(tokens) and all(x in _SIM or x in _CORTESIA for x in tokens) and any(x in _SIM for x in tokens)
+    return bool(tokens) and all(x in _SIM or x in _CORTESIA - _AGRADECE for x in tokens) and any(x in _SIM for x in tokens)
 
 
 # palavras que podem acompanhar um valor numa resposta curta ("uns 80 reais", "foi 80")
@@ -161,13 +207,6 @@ def _casa_valor(lanc: dict, valor: int | None, tokens: list[str]) -> bool:
     return lanc["amount_cents"] == valor
 
 
-def _sem_ano(tokens: list[str]) -> list[tuple[int, int]]:
-    """Valores da mensagem, sem o ano ("juntar 5000 em 2027": 2027 não é dinheiro)."""
-    return [(i, c) for i, c in valores(tokens)
-            if not (tokens[i].isdigit() and len(tokens[i]) == 4 and 1900 <= int(tokens[i]) <= 2100
-                    and i and tokens[i - 1] in ("em", "ate", "de"))]
-
-
 def _item_para_dict(i: Item) -> dict:
     """Pendência em dados simples (JSON): a sessão da API guarda o estado como texto."""
     return {**asdict(i), "data": i.data.isoformat() if i.data else None}
@@ -178,16 +217,18 @@ def _item_de_dict(d: dict) -> Item:
 
 
 def _dia_inexistente(tokens: list[str], hoje: date) -> int | None:
-    """"dia 31" num mês de 30 dias: interpretar_data devolve None e o lançamento cairia em hoje, em silêncio."""
-    if interpretar_data(tokens, hoje) is not None:
-        return None
-    for i, t in enumerate(tokens[:-1]):
-        if t == "dia" and tokens[i + 1].isdigit():
-            return int(tokens[i + 1])  # inclui "dia 31 de novembro": data explícita inválida
-    for t in tokens:
-        m = re.fullmatch(r"(\d{1,2})/\d{1,2}(?:/\d{2,4})?", t)  # "31/11"
-        if m:
-            return int(m.group(1))
+    """"dia 31" num mês de 30 dias: interpretar_data devolve None e o lançamento cairia em outra data, em silêncio.
+    Confere cada item ("50 dia 5 e 30 dia 31"): um dia ruim impede gravar todos."""
+    for seg in segmentos(tokens):
+        if interpretar_data(seg, hoje) is not None:
+            continue
+        for i, t in enumerate(seg[:-1]):
+            if t == "dia" and seg[i + 1].isdigit():
+                return int(seg[i + 1])  # inclui "dia 31 de novembro": data explícita inválida
+        for t in seg:
+            m = re.fullmatch(r"(\d{1,2})/\d{1,2}(?:/\d{2,4})?", t)  # "31/11"
+            if m:
+                return int(m.group(1))
     return None
 
 
@@ -220,6 +261,10 @@ class Dialogo:
         if motivo:
             t.trilha.append(Passo("regra", {"regra": "seguranca", "motivo": motivo}))
             return self._fim(t, estado, respostas.SEGURANCA[motivo], "encaminhar", "fora_escopo", 1.0, motivo=motivo)
+        # 3b. editar lançamento não existe: avisa antes de classificar (a intenção seria qualquer uma)
+        if not _quer_apagar(t.pre.tokens) and _quer_editar(t.pre.tokens, self.lexico, "?" in t.texto):
+            t.trilha.append(Passo("regra", {"regra": "editar_fora_do_escopo"}))
+            return self._fim(t, estado, respostas.EDICAO, "responder")
         # 4. classificador, limiar e margem
         i = self._classificar(t)
         margem = i.top3[0][1] - i.top3[1][1]
@@ -257,8 +302,11 @@ class Dialogo:
                 return self._fim(t, livre, respostas.CANCELADO, "responder", "apagar_lancamento", 1.0)
             if _leitura_escolha(t.pre.tokens) is not None:  # "1", "sim 1", "o 2" depois de "Apago ...?": nunca vira registro nem confirma
                 t.trilha.append(Passo("regra", {"regra": "numero_na_confirmacao_de_apagar"}))
-                return self._fim(t, estado, "Para apagar, responda sim ou não.", "perguntar", "apagar_lancamento", 1.0)
+                return self._fim(t, estado, respostas.SIM_OU_NAO, "perguntar", "apagar_lancamento", 1.0)
             sem_verbo = [x for x in t.pre.tokens if x not in _VERBO_APAGAR]  # "sim, apaga", "pode apagar"
+            if sem_verbo and _AGRADECE & set(sem_verbo) and all(x in _SIM or x in _CORTESIA for x in sem_verbo):
+                t.trilha.append(Passo("regra", {"regra": "agradecimento_na_confirmacao_de_apagar"}))  # "ok obrigado" não é "sim"
+                return self._fim(t, estado, respostas.SIM_OU_NAO, "perguntar", "apagar_lancamento", 1.0)
             if _so_confirmacao(sem_verbo) and "?" not in t.texto:  # "certo?" é pergunta, não confirmação
                 removido = self.arm.apagar(p["id"])
                 t.trilha.append(Passo("acao", {"acao": "apagar", "id": p["id"], "apagado": removido is not None}))
@@ -276,10 +324,10 @@ class Dialogo:
     def _escolher_apagar(self, t: Turno, estado: Estado, p: dict):
         """Resposta à lista de lançamentos: o número escolhe (e ainda pede o "sim"); não cancela."""
         livre = replace(estado, pendencia=None)
-        if t.ent.negacao or t.pre.tokens[0] in _CANCELA:
+        leitura = _leitura_escolha([x for x in t.pre.tokens if x not in _VERBO_APAGAR])  # "estorna 2", "cancela o 2" escolhem o 2
+        if t.ent.negacao or (t.pre.tokens[0] in _CANCELA and leitura is None):  # "cancela" sozinho cancela a pendência
             t.trilha.append(Passo("regra", {"regra": "apagar_cancelado"}))
             return self._fim(t, livre, respostas.CANCELADO, "responder", "apagar_lancamento", 1.0)
-        leitura = _leitura_escolha([x for x in t.pre.tokens if x not in _VERBO_APAGAR])  # "estorna 2" escolhe o 2
         if leitura is None:
             if (not _REGISTRO & set(t.pre.tokens)
                     and any(x.isdigit() and 1 <= int(x) <= len(p["ids"]) for x in t.pre.tokens)):
@@ -316,7 +364,7 @@ class Dialogo:
     def _completar_valor(self, t: Turno, estado: Estado, p: dict):
         meta = p["intencao"] == "simular_meta"
         if meta:
-            vals = _sem_ano(t.pre.tokens)
+            vals = valores(t.pre.tokens, ano_apos_de=True)  # já ignora o ano ("juntar 5000 em 2027")
             novo = Item(tipo="gasto", valor_centavos=vals[0][1]) if vals else None
         else:
             novo = t.ent.itens[0] if t.ent.itens else None
@@ -330,6 +378,10 @@ class Dialogo:
             nova = self._classificar(t)  # só segue se a frase for do mesmo assunto da pendência
             if nova.nome != p["intencao"] or nova.confianca < self.lim.intencao:
                 return None  # "qual o campeão de 2022", "posso gastar 300?", "recebi 500": descarta e processa normal
+        if not meta and len(t.ent.itens) > 1:  # "gastei 30 e 20" a "Quanto foi?": não escolhe um e perde o outro; pergunta e mantém a pendência
+            vals = [i.valor_centavos for i in t.ent.itens if i.valor_centavos is not None]
+            t.trilha.append(Passo("regra", {"regra": "varios_valores_na_pendencia", "valores": vals}))
+            return self._fim(t, estado, respostas.varios_valores(vals), "perguntar", p["intencao"], 1.0)
         livre = replace(estado, pendencia=None)
         t.trilha.append(Passo("regra", {"regra": "valor_da_pendencia", "valor": novo.valor_centavos}))
         if p["intencao"] == "simular_meta":
@@ -410,7 +462,7 @@ class Dialogo:
             itens = [Item(tipo=tipo, categoria=achado[0] if achado else None,
                           forma_pagamento=self.lexico.buscar_pagamento(t.pre.tokens),
                           data=interpretar_data(t.pre.tokens, t.hoje),
-                          descricao=achado[1].capitalize() if achado else "")]
+                          descricao=achado[1].capitalize() if achado else descricao_livre(t.pre))]
         return self._registrar(t, estado, itens, nome, conf)
 
     @staticmethod
@@ -425,6 +477,12 @@ class Dialogo:
         if _quer_apagar(t.pre.tokens):  # guarda única: todo caminho que grava passa por aqui; apagar nunca vira registro
             t.trilha.append(Passo("regra", {"regra": "verbo_de_apagar", "intencao_original": nome}))
             return self._apagar(t, replace(estado, pendencia=None), "apagar_lancamento", conf)
+        if _quer_editar(t.pre.tokens, self.lexico, "?" in t.texto):  # idem: "corrige o lançamento 30" a "Quanto foi?" não grava
+            t.trilha.append(Passo("regra", {"regra": "editar_fora_do_escopo"}))
+            return self._fim(t, estado, respostas.EDICAO, "responder")
+        if _e_pergunta(t.texto, t.pre.tokens):
+            t.trilha.append(Passo("regra", {"regra": "pergunta_nao_e_registro"}))
+            return self._fim(t, estado, respostas.PERGUNTA_NAO_REGISTRO, "responder", nome, conf)
         falta = next((i for i in itens if i.valor_centavos is None), None)
         if falta:
             t.trilha.append(Passo("regra", {"regra": "falta_valor", "ambiguo": falta.ambiguo}))
@@ -445,7 +503,7 @@ class Dialogo:
                          {"tipo": "registro", "lancamentos": registrados}, registrados)
 
     def _apagar(self, t, estado, nome, conf):
-        termos = [x for x in t.pre.tokens if x not in _PARA_APAGAR and not x[0].isdigit()]
+        termos = [x for x in t.pre.tokens if x not in _PARA_APAGAR and x not in _VERBO_APAGAR and not x[0].isdigit()]
         if termos:
             achados = acoes.localizar_para_apagar(self.arm, termos)
         else:  # "apaga o último lançamento": o criado por último

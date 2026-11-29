@@ -1,4 +1,5 @@
 > Versão anterior, fora da entrega A3; exige chave paga.
+> Código removido do repositório em 2026-11-29; para ver, `git show cefb2fb` ou `git checkout cefb2fb`.
 
 # Otto: um agente de IA para finanças pessoais
 
@@ -39,12 +40,12 @@ flowchart TD
     M -. "cada passo é transmitido ao vivo" .-> UI["Trilha na tela:<br/>raciocínio, ferramentas, tokens"]
 ```
 
-É o ciclo clássico de agente (**raciocinar → agir → observar**, padrão ReAct), escrito à mão em `src/lib/agent/loop.ts` (neste repositório; não incluído no ZIP da A3), em cerca de 140 linhas:
+É o ciclo clássico de agente (**raciocinar → agir → observar**, padrão ReAct), escrito à mão em `src/lib/agent/loop.ts` (removido; ver commit cefb2fb), em cerca de 140 linhas:
 
 1. Envia ao modelo o histórico da conversa, as instruções do agente e a lista de ferramentas.
 2. Se o modelo pedir ferramentas, o código executa **todas** (em paralelo) e devolve os resultados numa única mensagem.
 3. Repete até o modelo responder sem pedir ferramentas. Limite de 8 passos; no último, as ferramentas são desligadas para forçar uma resposta final.
-4. Cada passo vai para a tela na hora (streaming NDJSON em `/api/agente` (neste repositório; não incluído no ZIP da A3)).
+4. Cada passo vai para a tela na hora (streaming NDJSON em `/api/agente` (removido; ver commit cefb2fb)).
 
 Detalhes que importam:
 
@@ -56,7 +57,7 @@ Detalhes que importam:
 
 ### Ferramentas
 
-Definidas em `src/lib/agent/tools.ts` (neste repositório; não incluído no ZIP da A3). A descrição de cada uma diz ao modelo **quando** usá-la.
+Definidas em `src/lib/agent/tools.ts` (removido; ver commit cefb2fb). A descrição de cada uma diz ao modelo **quando** usá-la.
 
 | Ferramenta | O que faz | Tipo |
 |---|---|---|
@@ -92,7 +93,7 @@ Princípio de projeto: **o modelo decide, o código calcula**. Todo número da r
 
 ## Avaliação do agente
 
-Testar um agente não é só ver se "parece bom". `eval/run.ts` (neste repositório; não incluído no ZIP da A3) roda **16 cenários** com o modelo de verdade, cada um começando dos mesmos dados de exemplo, e verifica de forma objetiva:
+Testar um agente não é só ver se "parece bom". `eval/run.ts` (removido; ver commit cefb2fb) roda **16 cenários** com o modelo de verdade, cada um começando dos mesmos dados de exemplo, e verifica de forma objetiva:
 
 | Cenário | O que é verificado |
 |---|---|
@@ -145,7 +146,7 @@ npm run test:db   # aplica o esquema num Postgres descartável e testa a seguran
 npm run lint && npm run typecheck && npm run build
 ```
 
-O teste do ciclo (`loop.test.ts` (neste repositório; não incluído no ZIP da A3)) usa um modelo falso com respostas roteirizadas. Ele verifica a ordem dos eventos, a devolução de erros para o agente se corrigir, o limite de passos, a recusa e que o histórico reenviado no turno seguinte é idêntico ao salvo. O CI do GitHub roda tudo a cada push. A avaliação com o modelo real (`npm run eval`) roda à parte, porque usa a chave da API.
+O teste do ciclo (`loop.test.ts` (removido; ver commit cefb2fb)) usa um modelo falso com respostas roteirizadas. Ele verifica a ordem dos eventos, a devolução de erros para o agente se corrigir, o limite de passos, a recusa e que o histórico reenviado no turno seguinte é idêntico ao salvo. O CI do GitHub roda tudo a cada push. A avaliação com o modelo real (`npm run eval`) roda à parte, porque usa a chave da API.
 
 ## Estrutura
 

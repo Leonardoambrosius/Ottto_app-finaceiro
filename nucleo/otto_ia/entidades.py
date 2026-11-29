@@ -23,7 +23,15 @@ _NEGACAO = {"nao", "nunca", "jamais", "nenhum", "nenhuma", "nada"}
 _CUE_ENTRADA = {"recebi", "ganhei", "entrou", "caiu", "depositaram", "depositou", "recebimento", "pagaram", "vendi"}
 _CUE_GASTO = {"gastei", "paguei", "comprei", "gasto", "gastamos", "pagamos", "compramos", "bancou", "torrei"}
 _NUMERO = re.compile(r"-?\d+(?:\.\d+)?k?")
-_MOEDA = {"reais", "real", "conto", "contos", "pila", "pilas", "mil"}  # unidade do valor, não descreve o gasto
+_MOEDA = {"reais", "real", "conto", "contos", "pila", "pilas", "mil",
+          "paus", "pratas", "mangos", "dolares", "dólares", "euros", "lucas"}  # unidade do valor, não descreve o gasto
+_CUES = _CUE_ENTRADA | _CUE_GASTO  # o verbo abre uma nova oração: "cancelei a netflix, gastei 30 no uber"
+# palavras que acabam em "s" mas não são o substantivo contado depois de um número ("gastei 15 depois")
+_NAO_CONTAVEL = _MOEDA | _UNIDADE_DEPOIS | {"centavos", "centavo", "depois", "antes", "pois", "apos", "mais", "menos",
+                                            "uns", "umas", "pelos", "pelas", "nos", "nas", "dos", "das", "aos", "mas",
+                                            "pras", "pros", "apenas", "todos", "todas", "esses", "essas", "nesses", "nessas",
+                                            "juntos", "juntas", "meninos", "meninas", "criancas", "filhos", "filhas",
+                                            "amigos", "amigas", "pessoas", "varias", "varios", "vários", "meus", "minhas"}  # destinatários/advérbios, não o item comprado
 
 
 def _frase(tokens: list[str], frase: tuple[str, ...]) -> int:
@@ -56,17 +64,27 @@ class Lexico:
         }
         return cls(categorias, pagamentos)
 
-    def buscar_categoria(self, tokens: list[str], tipo: str | None = None) -> tuple[str, str] | None:
-        """(categoria, palavra) da frase mais longa (empate: a primeira no texto) compatível com o tipo."""
-        melhor: tuple[int, int, str, str] | None = None
+    def buscar_categoria(self, tokens: list[str], tipo: str | None = None,
+                         perto: int | None = None) -> tuple[str, str] | None:
+        """(categoria, palavra) da frase mais longa (empate: a primeira no texto) compatível com o tipo.
+        Com `perto` (posição do valor): só vale a oração do valor; sem comerciante nela, o mais próximo do valor."""
+        achados: list[tuple[int, int, str, str]] = []  # (tamanho da frase, posição, categoria, palavra)
         for frase, cats in self.categorias.items():
             i = _frase(tokens, frase)
-            if i < 0:
-                continue
-            cat = next((c for c in cats if tipo is None or (c in CATEGORIAS_ENTRADA) == (tipo == "entrada")), None)
-            if cat and (melhor is None or (-len(frase), i) < (-melhor[0], melhor[1])):
-                melhor = (len(frase), i, cat, " ".join(frase))
-        return (melhor[2], melhor[3]) if melhor else None
+            cat = next((c for c in cats if tipo is None or (c in CATEGORIAS_ENTRADA) == (tipo == "entrada")), None) if i >= 0 else None
+            if cat:
+                achados.append((len(frase), i, cat, " ".join(frase)))
+        if not achados:
+            return None
+        if perto is None:
+            melhor = min(achados, key=lambda a: (-a[0], a[1]))
+        else:
+            ini = max((j for j in range(perto + 1) if tokens[j] in _CUES), default=0)
+            fim = min((j for j in range(perto + 1, len(tokens)) if tokens[j] in _CUES), default=len(tokens))
+            na_oracao = [a for a in achados if ini <= a[1] < fim]
+            melhor = (min(na_oracao, key=lambda a: (-a[0], abs(a[1] - perto), a[1])) if na_oracao
+                      else min(achados, key=lambda a: (abs(a[1] - perto), -a[0])))
+        return melhor[2], melhor[3]
 
     def buscar_pagamento(self, tokens: list[str]) -> str | None:
         # "dinheiro de presente" é de onde veio o dinheiro, não a forma de pagamento
@@ -83,9 +101,13 @@ def _centavos(num: str, multiplicador: int = 1) -> int:
     return int(d.to_integral_value(ROUND_HALF_UP))
 
 
-def valores(tokens: list[str]) -> list[tuple[int, int]]:
-    """Lista de (posição, centavos) dos valores monetários."""
+_INICIO_DE_ANO = {"fim", "final", "inicio", "comeco"}
+
+
+def valores(tokens: list[str], ano_apos_de: bool = False) -> list[tuple[int, int]]:
+    """Lista de (posição, centavos) dos valores monetários. `ano_apos_de`: pendência de meta, onde "de 2027" é ano."""
     achados = []
+    n_numeros = sum(bool(_NUMERO.fullmatch(t)) for t in tokens)
     for i, t in enumerate(tokens):
         ant = tokens[i - 1] if i else ""
         prox = tokens[i + 1] if i + 1 < len(tokens) else ""
@@ -97,6 +119,13 @@ def valores(tokens: list[str]) -> list[tuple[int, int]]:
                 continue  # "dia 12", "30 dias" são datas/períodos
             if prox == "de" and i + 2 < len(tokens) and tokens[i + 2] in _MESES:
                 continue  # "12 de novembro"
+            if t.isdigit() and len(t) == 4 and 1900 <= int(t) <= 2100 and prox != "reais" and (
+                    ant in ("em", "ate", "para")
+                    or (ant == "de" and (ano_apos_de or (i > 1 and (tokens[i - 2] in _MESES or tokens[i - 2] in _INICIO_DE_ANO))))):
+                continue  # "juntar 5000 até 2026", "dezembro de 2026": ano não é dinheiro; em registro "tv de 2000" é valor
+            if (n_numeros == 1 and t.isdigit() and int(t) <= 20 and len(prox) > 3 and prox.endswith("s")
+                    and prox not in _NAO_CONTAVEL):
+                continue  # "comprei 2 pães": quantidade, não valor. shortcut: só vale sem outro número na frase; "2 cafés de 5 reais" grava 5
             achados.append((i, _centavos(t, 1000 if prox == "mil" else 1)))
     return achados
 
@@ -174,7 +203,7 @@ def interpretar_periodo(tokens: list[str], hoje: date) -> tuple[date, date] | No
 
 # ---------- itens ----------
 
-def _segmentos(tokens: list[str]) -> list[list[str]]:
+def segmentos(tokens: list[str]) -> list[list[str]]:
     """Corta em "e" só quando os dois lados têm valor ("32 de uber e 58 no ifood")."""
     segs: list[list[str]] = [[]]
     for i, t in enumerate(tokens):
@@ -183,6 +212,9 @@ def _segmentos(tokens: list[str]) -> list[list[str]]:
         else:
             segs[-1].append(t)
     return segs
+
+
+_segmentos = segmentos  # alias de compatibilidade
 
 
 def _escolher_valor(tokens: list[str], vals: list[tuple[int, int]]) -> tuple[int | None, bool]:
@@ -201,14 +233,15 @@ def _escolher_valor(tokens: list[str], vals: list[tuple[int, int]]) -> tuple[int
 
 
 def _item(tokens: list[str], valor: int | None, hoje: date, lexico: Lexico,
-          data_padrao: date | None = None, ambiguo: bool = False, acentuadas: dict[str, str] | None = None) -> Item:
+          data_padrao: date | None = None, ambiguo: bool = False, acentuadas: dict[str, str] | None = None,
+          pos: int | None = None) -> Item:
     entrada = bool(_CUE_ENTRADA & set(tokens))
     if not entrada and not (_CUE_GASTO & set(tokens)):  # verbo de gasto bloqueia a inferência
         # categoria só de entrada ("salario", "freela") também indica entrada
         a = lexico.buscar_categoria(tokens)
         entrada = bool(a and a[0] in CATEGORIAS_ENTRADA and not lexico.buscar_categoria(tokens, "gasto"))
     tipo = "entrada" if entrada else "gasto"
-    achado = lexico.buscar_categoria(tokens, tipo)
+    achado = lexico.buscar_categoria(tokens, tipo, pos)
     acentuadas = acentuadas or {}  # a descrição mostrada volta com o acento que o usuário escreveu
     com_acento = lambda palavras: " ".join(acentuadas.get(p, p) for p in palavras)  # noqa: E731
     return Item(
@@ -216,8 +249,16 @@ def _item(tokens: list[str], valor: int | None, hoje: date, lexico: Lexico,
         forma_pagamento=lexico.buscar_pagamento(tokens), data=interpretar_data(tokens, hoje) or data_padrao,
         ambiguo=ambiguo,
         descricao=(com_acento(achado[1].split()).capitalize() if achado
-                   else com_acento(t for t in tokens if not _NUMERO.fullmatch(t) and t not in _MOEDA)),
+                   else com_acento(t for i, t in enumerate(tokens) if not _NUMERO.fullmatch(t) and t not in _MOEDA
+                                   and not (t == "dia" and tokens[i + 1:i + 2] and tokens[i + 1][0].isdigit()))),  # "dia 12", "dia 31/10" é data
     )
+
+
+def descricao_livre(pre: Preprocessado) -> str:
+    """Palavras da frase sem verbo, número ou moeda, com o acento original ("comprei 2 pães" -> "pães")."""
+    acentuadas = {preprocessar(w).normalizado: w.lower() for w in re.findall(r"[^\W\d_]+", pre.original)}
+    return " ".join(acentuadas.get(t, t) for t in pre.tokens
+                    if not _NUMERO.fullmatch(t) and t not in _MOEDA and t not in _CUES)
 
 
 def extrair_entidades(pre: Preprocessado, hoje: date, lexico: Lexico) -> Entidades:
@@ -225,11 +266,12 @@ def extrair_entidades(pre: Preprocessado, hoje: date, lexico: Lexico) -> Entidad
     itens = []
     data_frase = interpretar_data(tokens, hoje)  # segmento sem data própria herda a da frase
     acentuadas = {preprocessar(w).normalizado: w.lower() for w in re.findall(r"[^\W\d_]+", pre.original)}
-    for seg in _segmentos(tokens):
+    for seg in segmentos(tokens):
         vals = valores(seg)
         if vals:
             valor, ambiguo = _escolher_valor(seg, vals)
-            itens.append(_item(seg, valor, hoje, lexico, data_frase, ambiguo, acentuadas))
+            pos = next((p for p, v in vals if v == valor), None)  # onde o valor escolhido aparece
+            itens.append(_item(seg, valor, hoje, lexico, data_frase, ambiguo, acentuadas, pos))
     achado = lexico.buscar_categoria(tokens)
     return Entidades(
         itens=itens,

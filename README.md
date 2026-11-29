@@ -146,7 +146,6 @@ nucleo/
   tests/                  testes pytest
   .dados/                 criada ao rodar: armazém e encaminhamentos locais (ignorada pelo git)
 docs/a3/                  documentos da entrega A3
-src/, eval/, supabase/    versão Next.js anterior (opcional, fora da A3) (neste repositório; não incluído no ZIP da A3)
 ```
 
 ## Limites e privacidade
@@ -157,6 +156,12 @@ src/, eval/, supabase/    versão Next.js anterior (opcional, fora da A3) (neste
 - Entende um conjunto limitado de intenções (9) e de frases; pode errar ou se abster em frases fora do que foi treinado. Os limites medidos estão nas métricas da avaliação.
 - As sessões da página web ficam em memória e o armazém é compartilhado: uso de uma pessoa, local.
 
-## Versão Next.js (opcional, fora da A3)
+### Limitações conhecidas
 
-Antes da versão em Python, o projeto tinha um agente com Claude e Next.js (código em `src/` (neste repositório; não incluído no ZIP da A3)). Ele exige chave paga da Anthropic e não faz parte da entrega A3. A descrição completa, como rodar e avaliar está em [`docs/a3/agente-llm-legado.md`](docs/a3/agente-llm-legado.md).
+1. Número seguido de item contado, sem preço ("comprei 4 pneus", "comprei 2 cafés"), ou de palavra que parece contagem ("gastei 20 sabados"): o Otto pergunta o valor em vez de gravar.
+2. Produto com "limpa" ou "tira" no nome ("paguei 45 limpa fossa", "gastei 20 tira manchas") é lido como pedido de apagar. Não grava, e apagar sempre pede "sim".
+3. O ano na frase é ignorado: "gastei 1200 em 2025" grava com a data de hoje. Hora junto do valor ("gastei 20 as 10 da manha") faz o Otto perguntar o valor.
+4. Registro e apagar na mesma frase ("gastei 30 no uber, apaga o netflix"): só o registro é feito.
+5. Editar um lançamento não existe: "muda" ou "corrige o X" recebe a orientação de apagar e registrar de novo.
+
+A versão anterior (agente com Claude e Next.js) foi removida do repositório; está no histórico do git (commit cefb2fb) e descrita em [`docs/a3/agente-llm-legado.md`](docs/a3/agente-llm-legado.md).
