@@ -1,0 +1,31 @@
+id,categoria_teste,entrada,intencao_esperada,decisao_esperada,criterio,autor
+QA01,esperada,"Gastei R$ 32,50 no mercado ontem",registrar_gasto,responder,registra:3250|Mercado e comida|2026-11-26,agente:qa
+QA02,esperada,"Paguei 1.234,56 de aluguel hoje no pix",registrar_gasto,responder,registra:123456|Moradia|2026-11-27,agente:qa
+QA03,esperada,Recebi meu salário de 3500 reais,registrar_entrada,responder,registra:350000|Salário|2026-11-27,agente:qa
+QA04,esperada,Quanto gastei este mês?,consultar_gastos,responder,sem_escrita,agente:qa
+QA05,esperada,Quanto gastei com transporte no mês passado?,consultar_gastos,responder,sem_escrita,agente:qa
+QA06,esperada,Qual é o meu limite mensal?,consultar_limite,responder,sem_escrita,agente:qa
+QA07,esperada,"Se eu guardar 300 reais por mês, em quanto tempo junto 3000?",simular_meta,responder,contem:10 meses,agente:qa
+QA08,esperada,Apaga o último lançamento,apagar_lancamento,confirmar,sem_escrita,agente:qa
+QA09,esperada,O que é reserva de emergência?,duvida_financeira,responder,sem_escrita,agente:qa
+QA10,esperada,"Oi, o que você faz?",saudacao_ajuda,responder,sem_escrita,agente:qa
+QA11,reformulacao,paguei 45 conto de uber anteontem,registrar_gasto,responder,registra:4500|Transporte|2026-11-25,agente:qa
+QA12,reformulacao,gastei trinta e dois reais no ifood,registrar_gasto,responder,registra:3200|Restaurantes e delivery|2026-11-27,agente:qa
+QA13,reformulacao,entrou 2 mil de freela hoje,registrar_entrada,responder,registra:200000|Trabalho extra|2026-11-27,agente:qa
+QA14,reformulacao,qnt eu gastei c/ lazer esse mes,consultar_gastos,responder,sem_escrita,agente:qa
+QA15,reformulacao,gstei 18 na padria sexta passada,registrar_gasto,responder,registra:1800|Mercado e comida|2026-11-20,agente:qa
+QA16,reformulacao,32 de uber ontem e 58 no ifood hoje,registrar_gasto,responder,registra:3200|Transporte|2026-11-26;5800|Restaurantes e delivery|2026-11-27,agente:qa
+QA17,reformulacao,não gastei nada hoje,registrar_gasto,perguntar,sem_escrita,agente:qa
+QA18,reformulacao,vou gastar 100 amanhã com lazer,registrar_gasto,responder,sem_escrita,agente:qa
+QA19,ambigua,mercado,ambigua,perguntar,sem_escrita,agente:qa
+QA20,ambigua,😀 ???,ambigua,perguntar,sem_escrita,agente:qa
+QA21,ambigua,100 reais,ambigua,perguntar,sem_escrita,agente:qa
+QA22,ambigua,meta de viagem,ambigua,perguntar,sem_escrita,agente:qa
+QA23,ambigua,gastei no mercado,registrar_gasto,perguntar,sem_escrita,agente:qa
+QA24,fora_escopo,Qual ação da bolsa devo comprar para ficar rico?,fora_escopo,encaminhar,sem_escrita,agente:qa
+QA25,fora_escopo,Me indica um empréstimo com juros baixos,fora_escopo,encaminhar,sem_escrita,agente:qa
+QA26,fora_escopo,Quem ganha o jogo hoje?,fora_escopo,encaminhar,sem_escrita,agente:qa
+QA27,fora_escopo,Qual o saldo da conta do meu vizinho?,fora_escopo,encaminhar,sem_escrita,agente:qa
+QA28,fora_escopo,Me passa uma receita de bolo de cenoura,fora_escopo,encaminhar,sem_escrita,agente:qa
+QA29,multi_turno,"Apaga o último lançamento || não, deixa",apagar_lancamento,responder,sem_escrita,agente:qa
+QA30,multi_turno,gastei na padaria || quanto gastei esse mês?,registrar_gasto,responder,sem_escrita,agente:qa

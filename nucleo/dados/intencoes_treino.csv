@@ -1,0 +1,283 @@
+texto,intencao
+oi,saudacao_ajuda
+olá,saudacao_ajuda
+ola tudo bem,saudacao_ajuda
+bom dia,saudacao_ajuda
+boa tarde otto,saudacao_ajuda
+boa noite,saudacao_ajuda
+e aí otto,saudacao_ajuda
+eae,saudacao_ajuda
+opa,saudacao_ajuda
+oii,saudacao_ajuda
+oi otto como funciona,saudacao_ajuda
+o que você sabe fazer,saudacao_ajuda
+o q vc faz,saudacao_ajuda
+ajuda,saudacao_ajuda
+preciso de ajuda,saudacao_ajuda
+me ajuda,saudacao_ajuda
+como eu uso isso aqui,saudacao_ajuda
+como funciona esse app,saudacao_ajuda
+quais comandos eu posso usar,saudacao_ajuda
+me explica o que você consegue fazer,saudacao_ajuda
+quem é você,saudacao_ajuda
+voce e um robo,saudacao_ajuda
+tô perdido aqui o que eu faço,saudacao_ajuda
+help,saudacao_ajuda
+menu,saudacao_ajuda
+me mostra o que dá pra fazer,saudacao_ajuda
+pode me ajudar a organizar minha grana,saudacao_ajuda
+salve otto,saudacao_ajuda
+fala otto beleza,saudacao_ajuda
+olá pode me orientar sobre como começar,saudacao_ajuda
+comecar como,saudacao_ajuda
+gastei 32 reais no uber,registrar_gasto
+"paguei 58,90 no ifood ontem",registrar_gasto
+comprei remédio por 85 reais na drogaria,registrar_gasto
+almoço 35 conto,registrar_gasto
+"uber 18,50",registrar_gasto
+"comprei um tênis por 249,90",registrar_gasto
+paguei a conta de luz 187 reais,registrar_gasto
+dei 18 pila num lanche agora há pouco,registrar_gasto
+passei 47 no posto de gasolina e 19 na farmácia,registrar_gasto
+gastei 45 pila no cinema sexta passada,registrar_gasto
+paguei 1.250 de aluguel dia 5,registrar_gasto
+gastei 2 mil no notebook novo,registrar_gasto
+gstei 40 na farmacia,registrar_gasto
+paguei 89 na internet no boleto,registrar_gasto
+ontem eu gastei 27 reais de gasolina no pix,registrar_gasto
+comprei pão e leite por 14 reais,registrar_gasto
+registra aí 63 de restaurante,registrar_gasto
+anota um gasto de 300 reais com a mensalidade da faculdade,registrar_gasto
+"netflix 55,90 no cartão",registrar_gasto
+"spotify 21,90 e netflix 44,90 assinaturas",registrar_gasto
+saiu 150 do meu bolso com remédio,registrar_gasto
+paguei 12 conto de ônibus hoje,registrar_gasto
+gastei 3k com a viagem,registrar_gasto
+foi 80 no dinheiro no açougue,registrar_gasto
+"mercado 214,37",registrar_gasto
+acabei de pagar 96 reais de água,registrar_gasto
+gastei 15 num lanche anteontem,registrar_gasto
+paguei 70 no dentista dia 12,registrar_gasto
+comprei uma camisa de 89 e um sapato de 199 hoje,registrar_gasto
+pix de 25 reais pro cabeleireiro,registrar_gasto
+"hoje gastei 9,90 em app de música",registrar_gasto
+lancei 410 do condominio,registrar_gasto
+uber de 22 e almoço de 38 hoje,registrar_gasto
+"dia 3 paguei 1.234,56 de parcela da moto",registrar_gasto
+"gastei R$ 49,90 com um livro de estudo",registrar_gasto
+tirei 100 do caixa pra pagar o show,registrar_gasto
+recebi meu salário de 3.200,registrar_entrada
+caiu o salário hoje 4500,registrar_entrada
+recebi 800 de um freela,registrar_entrada
+ganhei 200 reais de presente da minha tia,registrar_entrada
+entrou 1.500 de trabalho extra,registrar_entrada
+recebi 2 mil de pagamento,registrar_entrada
+salario de 2.850 caiu ontem,registrar_entrada
+fiz um bico e ganhei 150 conto,registrar_entrada
+ganhei 50 pila de aniversário,registrar_entrada
+recebi um pix de 300 da minha mãe,registrar_entrada
+entrada de 1200 reais de um projeto,registrar_entrada
+caiu 7k na conta hoje,registrar_entrada
+"meu pagamento de 3.100,00 chegou",registrar_entrada
+"recebi 89,90 de reembolso",registrar_entrada
+fiz uma aula particular e ganhei 120,registrar_entrada
+vendi uma bike por 450 reais,registrar_entrada
+ganhei 1 mil de bônus no trabalho,registrar_entrada
+recebi o décimo terceiro de 2.600,registrar_entrada
+entrou 600 do aluguel que recebo,registrar_entrada
+recbi 350 de freela ontem,registrar_entrada
+anota que recebi 5 mil de salário dia 5,registrar_entrada
+caiu um pix de 75 reais de um amigo que me devia,registrar_entrada
+recebi 400 de cashback e 150 de presente,registrar_entrada
+ontem ganhei 90 reais fazendo entrega,registrar_entrada
+quero registrar uma entrada de 1.800,registrar_entrada
+meu pai me deu 250 reais,registrar_entrada
+um amigo me devolveu 60 reais que eu tinha emprestado,registrar_entrada
+"rendimento de 12,40 caiu hoje",registrar_entrada
+"salário do mês 3.980,50",registrar_entrada
+recebi 500 de comissão sexta passada,registrar_entrada
+total das minhas despesas no mês corrente,consultar_gastos
+quanto eu gastei no mês passado,consultar_gastos
+quanto gastei com uber,consultar_gastos
+meus gastos de hoje,consultar_gastos
+total gasto em novembro,consultar_gastos
+quanto foi o mercado esse mês,consultar_gastos
+me mostra os gastos com restaurante,consultar_gastos
+quanto saiu com lazer na semana,consultar_gastos
+em que eu mais gastei,consultar_gastos
+resumo do mês,consultar_gastos
+extrato de ontem,consultar_gastos
+quais foram meus gastos de ontem,consultar_gastos
+quanto gastei com ifood,consultar_gastos
+gasto total com transporte este mês,consultar_gastos
+qto gastei em assinaturas,consultar_gastos
+me mostra tudo que paguei esse mês,consultar_gastos
+lista os lançamentos de outubro,consultar_gastos
+quanto gastei em saude no mês passado,consultar_gastos
+quanto eu gastei de segunda até hoje,consultar_gastos
+quanto saiu da minha conta essa semana,consultar_gastos
+quanto foi gasto com mercado e restaurante,consultar_gastos
+mostra meus gastos por categoria,consultar_gastos
+meus lancamentos de hoje,consultar_gastos
+quanto já gastei de aluguel este ano,consultar_gastos
+onde estou gastando mais,consultar_gastos
+me fala quanto gastei em educação mes passado,consultar_gastos
+quanto saiu via pix nas últimas semanas do mês,consultar_gastos
+qual foi meu maior gasto do mês,consultar_gastos
+gastos da semana passada,consultar_gastos
+quanto entrou e quanto saiu em novembro,consultar_gastos
+me dá o saldo do mês,consultar_gastos
+quanto ainda posso gastar,consultar_limite
+qual é meu limite do mês,consultar_limite
+quanto falta do meu limite,consultar_limite
+já estourei meu limite,consultar_limite
+posso gastar mais esse mês,consultar_limite
+quanto me resta de orçamento,consultar_limite
+qual o teto de despesas que defini pra cada mês,consultar_limite
+como estou em relação ao limite,consultar_limite
+quanto sobra até o fim do mês,consultar_limite
+falta quanto pra bater o limite,consultar_limite
+defina meu limite em 3 mil,consultar_limite
+muda meu limite para 2.500,consultar_limite
+quero um limite de 1.800 por mês,consultar_limite
+qual limite você sugere pra mim,consultar_limite
+quanto tenho disponível pra gastar,consultar_limite
+tô dentro do limite,consultar_limite
+quanto do limite eu já usei,consultar_limite
+limite de gastos,consultar_limite
+ainda cabe uma pizza no orçamento,consultar_limite
+posso comprar um fone de 200 sem passar do limite,consultar_limite
+quanto posso gastar por dia até o fim do mês,consultar_limite
+estou perto do meu limite,consultar_limite
+meu orcamento ta ok,consultar_limite
+qnto resta no orçamento,consultar_limite
+me avisa quando chegar perto do limite,consultar_limite
+ajusta o limite pra 4 mil,consultar_limite
+quanto sobrou do limite de novembro,consultar_limite
+já passei do que eu podia gastar,consultar_limite
+orçamento restante do mês,consultar_limite
+quantos reais ainda tenho pra gastar,consultar_limite
+quero juntar 5 mil em 10 meses,simular_meta
+se eu separar 500 por mês em quanto tempo chego a 12 mil,simular_meta
+quanto preciso guardar por mês pra juntar 12.000 em um ano,simular_meta
+simula uma meta de 3 mil em 6 meses,simular_meta
+quero comprar um notebook de 4 mil até junho,simular_meta
+em quanto tempo junto 20 mil guardando 800 por mês,simular_meta
+quero viajar daqui a 8 meses e preciso de 7.500,simular_meta
+quanto devo poupar por mes pra ter 10k em 2 anos,simular_meta
+simular meta de reserva de emergência,simular_meta
+posso juntar 2 mil até março,simular_meta
+se eu guardar 150 reais por mês quanto terei em 1 ano,simular_meta
+planejar uma meta de 15 mil,simular_meta
+quero fazer uma poupança de 500 por mês quanto dá em 5 meses,simular_meta
+meta: 1.200 em 4 meses,simular_meta
+quanto tempo leva pra juntar 50 mil se eu guardo mil por mês,simular_meta
+preciso de 2.400 para a matrícula em 3 meses,simular_meta
+como faço pra juntar 9 mil até dezembro do ano que vem,simular_meta
+simula guardar 10% do meu salário,simular_meta
+quero montar uma meta pra comprar uma moto de 12 mil,simular_meta
+me ajuda a planejar um valor de 8 mil em 14 meses,simular_meta
+se eu poupar 250 por semana junto quanto em 6 meses,simular_meta
+qual valor mensal pra atingir 30 mil em 3 anos,simular_meta
+faz uma simulação pra mim juntar 1 mil em 2 meses,simular_meta
+quero guardar dinheiro pra uma viagem de 5k em 9 meses,simular_meta
+em quantos meses chego em 4 mil guardando 400,simular_meta
+quanto preciso por mês pra uma meta de 600 em 3 meses,simular_meta
+crie uma meta de 2k pra fim de ano,simular_meta
+vale a pena guardar 200 por mes pra ter 3 mil,simular_meta
+sonho em juntar 25 mil me mostra o caminho,simular_meta
+meta de 100 mil quanto por mês em 5 anos,simular_meta
+pode tirar da lista aquele registro que acabei de fazer,apagar_lancamento
+desfaz o último gasto,apagar_lancamento
+apagar o gasto do uber,apagar_lancamento
+exclui aquele lançamento de ontem,apagar_lancamento
+errei o valor apaga o último,apagar_lancamento
+remove o gasto de 58 reais,apagar_lancamento
+cancela o último registro,apagar_lancamento
+quero deletar um lançamento,apagar_lancamento
+tira o gasto do ifood,apagar_lancamento
+desfazer,apagar_lancamento
+apaga o que eu anotei agora,apagar_lancamento
+lancei errado exclui por favor,apagar_lancamento
+apague o lançamento de 120 do mercado,apagar_lancamento
+remover a entrada de 800,apagar_lancamento
+desfaz o lancamento de hoje,apagar_lancamento
+registrei duas vezes apaga um,apagar_lancamento
+deleta o gasto da padaria,apagar_lancamento
+o último gasto tava errado pode apagar,apagar_lancamento
+exclua meu último registro de salário,apagar_lancamento
+tira aquele de 32 reais,apagar_lancamento
+cancelar o gasto de ontem,apagar_lancamento
+apaga tudo de hoje,apagar_lancamento
+nao era esse gasto apaga,apagar_lancamento
+desfaz o que acabei de lançar,apagar_lancamento
+quero remover o lançamento de aluguel,apagar_lancamento
+exclui o registro do cinema,apagar_lancamento
+anula o último lançamento,apagar_lancamento
+"apaga a despesa do uber de 18,50",apagar_lancamento
+remove o registro duplicado,apagar_lancamento
+me ajuda a apagar um gasto que lancei sem querer,apagar_lancamento
+pra que serve ter um dinheiro guardado para imprevistos,duvida_financeira
+o que e selic,duvida_financeira
+como funciona o cdi,duvida_financeira
+qual a diferença entre poupança e tesouro direto,duvida_financeira
+o que são juros compostos,duvida_financeira
+o que significa inflação,duvida_financeira
+como sair das dívidas,duvida_financeira
+vale a pena pagar o cartão rotativo,duvida_financeira
+o que é a regra 50 30 20,duvida_financeira
+como montar um orçamento mensal,duvida_financeira
+o que é score de crédito,duvida_financeira
+como funciona o cartão de crédito,duvida_financeira
+o que é fatura fechada,duvida_financeira
+quanto devo ter de reserva,duvida_financeira
+por que meu dinheiro some no fim do mês,duvida_financeira
+o que é CDB,duvida_financeira
+como o pix funciona,duvida_financeira
+o que é renegociar uma dívida,duvida_financeira
+o que é taxa de juros efetiva,duvida_financeira
+como começar a investir com pouco dinheiro,duvida_financeira
+o que é diversificação,duvida_financeira
+o que é fgc,duvida_financeira
+como evitar cair em golpe financeiro,duvida_financeira
+qual a diferença entre débito e crédito,duvida_financeira
+o que são gastos fixos e variáveis,duvida_financeira
+o que é mei e como declarar,duvida_financeira
+o que e imposto de renda,duvida_financeira
+o que é parcelamento sem juros,duvida_financeira
+como funciona o consignado,duvida_financeira
+me explica o que é amortização,duvida_financeira
+dicas pra gastar menos com delivery,duvida_financeira
+como criar o hábito de poupar,duvida_financeira
+o que é pagar só o mínimo da fatura,duvida_financeira
+o que é educação financeira,duvida_financeira
+qual a previsão do tempo amanhã,fora_escopo
+me conta uma piada,fora_escopo
+quem ganhou o jogo ontem,fora_escopo
+quem ganhou o jogo do flamengo ontem,fora_escopo
+quem foi o presidente do brasil em 2010,fora_escopo
+escreve um poema pra minha namorada,fora_escopo
+qual a capital da frança,fora_escopo
+me ajuda a fazer minha lição de matemática,fora_escopo
+traduz essa frase pro inglês,fora_escopo
+que horas são,fora_escopo
+qual o melhor filme do ano,fora_escopo
+me indica uma série pra assistir,fora_escopo
+como faço pra emagrecer rápido,fora_escopo
+quanto é 15 vezes 12,fora_escopo
+conta uma história de terror,fora_escopo
+quem descobriu o brasil,fora_escopo
+me ensina a programar em python,fora_escopo
+qual é o sentido da vida,fora_escopo
+como tirar mancha de roupa,fora_escopo
+quero uma música nova pra ouvir,fora_escopo
+você tem namorada,fora_escopo
+vou pedir uma pizza qual sabor escolho,fora_escopo
+como arrumar um emprego de programador,fora_escopo
+me fale sobre buracos negros,fora_escopo
+o time do flamengo vai ganhar o campeonato,fora_escopo
+tá chovendo aí,fora_escopo
+como fazer um bolo no micro-ondas,fora_escopo
+qual celular é melhor comprar,fora_escopo
+quero marcar um médico pra semana que vem,fora_escopo
+asdkjh qwerty zzzz,fora_escopo

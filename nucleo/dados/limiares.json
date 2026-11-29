@@ -1,0 +1,9 @@
+{
+  "LIMIAR_INTENCAO": 0.53,
+  "MARGEM_MINIMA": 0.22,
+  "LIMIAR_KB": 0.3,
+  "LIMIAR_ABSTER": 0.41,
+  "origem": "cv5-treino",
+  "C": 100,
+  "calibrado_em": "2026-11-28"
+}

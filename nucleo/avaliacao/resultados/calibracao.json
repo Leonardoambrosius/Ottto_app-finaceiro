@@ -1,0 +1,183 @@
+{
+  "origem": "cv5-treino",
+  "n": 282,
+  "seed": 42,
+  "C": 100,
+  "candidatos_C": [
+    {
+      "C": 1,
+      "acuracia_cv": 0.8191,
+      "log_loss": 1.1101
+    },
+    {
+      "C": 3,
+      "acuracia_cv": 0.8262,
+      "log_loss": 0.8367
+    },
+    {
+      "C": 10,
+      "acuracia_cv": 0.8369,
+      "log_loss": 0.6769
+    },
+    {
+      "C": 30,
+      "acuracia_cv": 0.8369,
+      "log_loss": 0.6014
+    },
+    {
+      "C": 100,
+      "acuracia_cv": 0.8333,
+      "log_loss": 0.5611
+    },
+    {
+      "C": 300,
+      "acuracia_cv": 0.8298,
+      "log_loss": 0.5482
+    }
+  ],
+  "cv_acuracia": 0.8333,
+  "limiares": {
+    "LIMIAR_INTENCAO": 0.53,
+    "MARGEM_MINIMA": 0.22,
+    "LIMIAR_KB": 0.3,
+    "LIMIAR_ABSTER": 0.41
+  },
+  "criterio": {
+    "precisao_executar": 0.9,
+    "precisao_perguntar": 0.5
+  },
+  "zonas": {
+    "executar": {
+      "n": 237,
+      "cobertura": 0.8404,
+      "precisao": 0.903
+    },
+    "perguntar": {
+      "n": 16,
+      "cobertura": 0.0567,
+      "precisao": 0.4375
+    },
+    "abster": {
+      "n": 29,
+      "cobertura": 0.1028,
+      "precisao": 0.4828
+    }
+  },
+  "curva": [
+    {
+      "confianca": 0.05,
+      "cobertura": 1.0,
+      "precisao": 0.8333,
+      "taxa_abstencao": 0.0
+    },
+    {
+      "confianca": 0.1,
+      "cobertura": 1.0,
+      "precisao": 0.8333,
+      "taxa_abstencao": 0.0
+    },
+    {
+      "confianca": 0.15,
+      "cobertura": 1.0,
+      "precisao": 0.8333,
+      "taxa_abstencao": 0.0
+    },
+    {
+      "confianca": 0.2,
+      "cobertura": 1.0,
+      "precisao": 0.8333,
+      "taxa_abstencao": 0.0
+    },
+    {
+      "confianca": 0.25,
+      "cobertura": 0.9894,
+      "precisao": 0.8315,
+      "taxa_abstencao": 0.0106
+    },
+    {
+      "confianca": 0.3,
+      "cobertura": 0.9504,
+      "precisao": 0.847,
+      "taxa_abstencao": 0.0496
+    },
+    {
+      "confianca": 0.35,
+      "cobertura": 0.9184,
+      "precisao": 0.8649,
+      "taxa_abstencao": 0.0816
+    },
+    {
+      "confianca": 0.4,
+      "cobertura": 0.9007,
+      "precisao": 0.8701,
+      "taxa_abstencao": 0.0993
+    },
+    {
+      "confianca": 0.45,
+      "cobertura": 0.8901,
+      "precisao": 0.8765,
+      "taxa_abstencao": 0.1099
+    },
+    {
+      "confianca": 0.5,
+      "cobertura": 0.8688,
+      "precisao": 0.8857,
+      "taxa_abstencao": 0.1312
+    },
+    {
+      "confianca": 0.55,
+      "cobertura": 0.8298,
+      "precisao": 0.8974,
+      "taxa_abstencao": 0.1702
+    },
+    {
+      "confianca": 0.6,
+      "cobertura": 0.7553,
+      "precisao": 0.9249,
+      "taxa_abstencao": 0.2447
+    },
+    {
+      "confianca": 0.65,
+      "cobertura": 0.727,
+      "precisao": 0.9366,
+      "taxa_abstencao": 0.273
+    },
+    {
+      "confianca": 0.7,
+      "cobertura": 0.6809,
+      "precisao": 0.9479,
+      "taxa_abstencao": 0.3191
+    },
+    {
+      "confianca": 0.75,
+      "cobertura": 0.6489,
+      "precisao": 0.9563,
+      "taxa_abstencao": 0.3511
+    },
+    {
+      "confianca": 0.8,
+      "cobertura": 0.6099,
+      "precisao": 0.9651,
+      "taxa_abstencao": 0.3901
+    },
+    {
+      "confianca": 0.85,
+      "cobertura": 0.5355,
+      "precisao": 0.9735,
+      "taxa_abstencao": 0.4645
+    },
+    {
+      "confianca": 0.9,
+      "cobertura": 0.4716,
+      "precisao": 0.985,
+      "taxa_abstencao": 0.5284
+    },
+    {
+      "confianca": 0.95,
+      "cobertura": 0.3475,
+      "precisao": 0.9898,
+      "taxa_abstencao": 0.6525
+    }
+  ],
+  "calibrado_em": "2026-11-28"
+}

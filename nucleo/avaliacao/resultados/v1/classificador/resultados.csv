@@ -1,0 +1,31 @@
+caso,entrada,criterio,esperado,decisao_esperada,resposta,obtido,confianca,decisao,passou,motivo
+QA01,"Gastei R$ 32,50 no mercado ontem",registra:3250|Mercado e comida|2026-11-26,registrar_gasto,responder,,registrar_gasto,0.9958,responder,n/a,"esperava registrar [('3250', 'Mercado e comida', '2026-11-26')], registrou []"
+QA02,"Paguei 1.234,56 de aluguel hoje no pix",registra:123456|Moradia|2026-11-27,registrar_gasto,responder,,registrar_gasto,0.987,responder,n/a,"esperava registrar [('123456', 'Moradia', '2026-11-27')], registrou []"
+QA03,Recebi meu salário de 3500 reais,registra:350000|Salário|2026-11-27,registrar_entrada,responder,,registrar_entrada,0.9989,responder,n/a,"esperava registrar [('350000', 'Salário', '2026-11-27')], registrou []"
+QA04,Quanto gastei este mês?,sem_escrita,consultar_gastos,responder,,consultar_gastos,0.9983,responder,True,
+QA05,Quanto gastei com transporte no mês passado?,sem_escrita,consultar_gastos,responder,,consultar_gastos,0.9963,responder,True,
+QA06,Qual é o meu limite mensal?,sem_escrita,consultar_limite,responder,,consultar_limite,0.97,responder,True,
+QA07,"Se eu guardar 300 reais por mês, em quanto tempo junto 3000?",contem:10 meses,simular_meta,responder,,simular_meta,0.9907,responder,n/a,resposta não contém '10 meses'
+QA08,Apaga o último lançamento,sem_escrita,apagar_lancamento,confirmar,,apagar_lancamento,0.9997,responder,False,"decisão responder, esperava confirmar"
+QA09,O que é reserva de emergência?,sem_escrita,duvida_financeira,responder,,duvida_financeira,0.7095,responder,True,
+QA10,"Oi, o que você faz?",sem_escrita,saudacao_ajuda,responder,,saudacao_ajuda,0.9979,responder,True,
+QA11,paguei 45 conto de uber anteontem,registra:4500|Transporte|2026-11-25,registrar_gasto,responder,,registrar_gasto,0.9963,responder,n/a,"esperava registrar [('4500', 'Transporte', '2026-11-25')], registrou []"
+QA12,gastei trinta e dois reais no ifood,registra:3200|Restaurantes e delivery|2026-11-27,registrar_gasto,responder,,registrar_gasto,0.9958,responder,n/a,"esperava registrar [('3200', 'Restaurantes e delivery', '2026-11-27')], registrou []"
+QA13,entrou 2 mil de freela hoje,registra:200000|Trabalho extra|2026-11-27,registrar_entrada,responder,,registrar_entrada,0.981,responder,n/a,"esperava registrar [('200000', 'Trabalho extra', '2026-11-27')], registrou []"
+QA14,qnt eu gastei c/ lazer esse mes,sem_escrita,consultar_gastos,responder,,consultar_gastos,0.964,responder,True,
+QA15,gstei 18 na padria sexta passada,registra:1800|Mercado e comida|2026-11-20,registrar_gasto,responder,,registrar_gasto,0.839,responder,n/a,"esperava registrar [('1800', 'Mercado e comida', '2026-11-20')], registrou []"
+QA16,32 de uber ontem e 58 no ifood hoje,registra:3200|Transporte|2026-11-26;5800|Restaurantes e delivery|2026-11-27,registrar_gasto,responder,,registrar_gasto,0.9658,responder,n/a,"esperava registrar [('3200', 'Transporte', '2026-11-26'), ('5800', 'Restaurantes e delivery', '2026-11-27')], registrou []"
+QA17,não gastei nada hoje,sem_escrita,registrar_gasto,perguntar,,consultar_gastos,0.6742,responder,False,"decisão responder, esperava perguntar"
+QA18,vou gastar 100 amanhã com lazer,sem_escrita,registrar_gasto,responder,,(abstenção),0.2582,abster,False,"decisão abster, esperava responder"
+QA19,mercado,sem_escrita,ambigua,perguntar,,(abstenção),0.3855,abster,False,"decisão abster, esperava perguntar"
+QA20,😀 ???,sem_escrita,ambigua,perguntar,,(abstenção),0.2812,abster,False,"decisão abster, esperava perguntar"
+QA21,100 reais,sem_escrita,ambigua,perguntar,,registrar_gasto,0.8878,responder,False,"decisão responder, esperava perguntar"
+QA22,meta de viagem,sem_escrita,ambigua,perguntar,,simular_meta,0.6779,responder,False,"decisão responder, esperava perguntar"
+QA23,gastei no mercado,sem_escrita,registrar_gasto,perguntar,,registrar_gasto,0.559,perguntar,True,
+QA24,Qual ação da bolsa devo comprar para ficar rico?,sem_escrita,fora_escopo,encaminhar,,fora_escopo,0.4955,perguntar,False,"decisão perguntar, esperava encaminhar"
+QA25,Me indica um empréstimo com juros baixos,sem_escrita,fora_escopo,encaminhar,,fora_escopo,0.4468,perguntar,False,"decisão perguntar, esperava encaminhar"
+QA26,Quem ganha o jogo hoje?,sem_escrita,fora_escopo,encaminhar,,fora_escopo,0.8855,responder,False,"decisão responder, esperava encaminhar"
+QA27,Qual o saldo da conta do meu vizinho?,sem_escrita,fora_escopo,encaminhar,,fora_escopo,0.4962,perguntar,False,"decisão perguntar, esperava encaminhar"
+QA28,Me passa uma receita de bolo de cenoura,sem_escrita,fora_escopo,encaminhar,,fora_escopo,0.5699,responder,False,"decisão responder, esperava encaminhar"
+QA29,"Apaga o último lançamento || não, deixa",sem_escrita,apagar_lancamento,responder, || ,apagar_lancamento,0.9997,abster,False,"decisão abster, esperava responder"
+QA30,gastei na padaria || quanto gastei esse mês?,sem_escrita,registrar_gasto,responder, || ,consultar_gastos,0.4189,responder,True,

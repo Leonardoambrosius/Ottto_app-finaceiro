@@ -1,0 +1,19 @@
+{
+  "_autoria": "rascunho gerado por IA (agente dev), a revisar pelo integrante I",
+  "_formato": "categoria -> palavras ou frases sem acento (as 15 de src/lib/categories.ts)",
+  "Mercado e comida": ["mercado", "supermercado", "padaria", "feira", "hortifruti", "acougue", "atacadao", "sacolao", "mercearia", "quitanda", "pao", "leite", "comida", "assai", "carrefour", "compras do mes", "mercado e comida"],
+  "Restaurantes e delivery": ["ifood", "rappi", "restaurante", "lanchonete", "lanche", "almoco", "jantar", "pizza", "pizzaria", "hamburguer", "sushi", "delivery", "cafe", "cafeteria", "mcdonalds", "burger king", "subway", "coxinha", "sorvete", "acai", "marmita", "uber eats", "restaurantes e delivery"],
+  "Contas da casa": ["luz", "energia", "agua", "internet", "gas", "telefone", "wifi", "conta de luz", "conta de agua", "conta de gas", "tv a cabo", "contas da casa"],
+  "Moradia": ["aluguel", "condominio", "iptu", "financiamento", "reforma", "moradia", "prestacao da casa"],
+  "Transporte": ["uber", "taxi", "onibus", "metro", "gasolina", "combustivel", "estacionamento", "pedagio", "passagem", "bilhete unico", "brt", "trem", "ipva", "oficina", "mecanico", "cabify", "posto", "etanol", "moto", "transporte"],
+  "Saúde": ["farmacia", "remedio", "medico", "consulta", "dentista", "plano de saude", "exame", "hospital", "academia", "psicologo", "terapia", "drogaria", "drogasil", "saude"],
+  "Educação": ["curso", "faculdade", "escola", "mensalidade", "livro", "apostila", "ingles", "aula", "udemy", "alura", "matricula", "material escolar", "educacao"],
+  "Lazer": ["cinema", "bar", "show", "balada", "festa", "viagem", "teatro", "parque", "passeio", "jogo", "game", "ingresso", "boliche", "churrasco", "role", "cerveja", "lazer"],
+  "Compras": ["roupa", "tenis", "sapato", "presente", "shopping", "loja", "eletronico", "notebook", "mochila", "perfume", "amazon", "shein", "mercado livre", "magalu", "americanas", "camisa", "calca", "bolsa", "compras"],
+  "Assinaturas": ["netflix", "spotify", "prime", "prime video", "max", "hbo", "disney", "youtube premium", "globoplay", "deezer", "assinatura", "icloud", "chatgpt", "apple music", "paramount", "crunchyroll", "assinaturas"],
+  "Outros": ["outros", "diverso", "diversos"],
+  "Salário": ["salario", "holerite", "contracheque", "ordenado", "decimo terceiro", "pagamento do mes"],
+  "Trabalho extra": ["freela", "freelance", "freelancer", "bico", "trabalho extra", "comissao", "hora extra"],
+  "Presente": ["presente", "mesada", "ganhei de presente", "dinheiro de presente"],
+  "Outros ganhos": ["rendimento", "rendimentos", "dividendo", "dividendos", "reembolso", "restituicao", "cashback", "venda", "vendi", "olx", "outros ganhos"]
+}

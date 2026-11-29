@@ -1,169 +1,162 @@
-# Otto: um agente de IA para finanças pessoais
+# Otto: agente financeiro para controlar gastos
 
-O Otto é um **agente de IA**: você fala com ele em linguagem natural (texto ou voz) e ele **decide sozinho** o que fazer. Consulta seus dados, faz contas, registra gastos, muda seu limite, lembra das suas preferências e responde. Cada decisão aparece na tela: o raciocínio resumido, as ferramentas que ele chamou, com que argumentos e o que voltou.
+O Otto é um agente de conversa em português que ajuda a controlar gastos: registra gastos e entradas, mostra quanto você gastou e quanto falta do limite, simula metas, apaga lançamentos e explica conceitos básicos de finanças. Quando não entende ou o assunto foge do escopo, ele não inventa: pergunta, se abstém ou encaminha para uma pessoa.
 
-> "Gastei 32 de Uber ontem e 58 no iFood hoje" → o Otto entende os dois gastos, resolve "ontem" para a data certa, escolhe as categorias e grava os dois com uma ferramenta.
->
-> "Guardando R$ 600 por mês, quando chego na minha meta?" → lê a meta no contexto, usa a **calculadora** ((15000 − 9300) / 600 = 9,5) e responde "em 10 meses", com um cartão visual.
+É um protótipo acadêmico (projeto A3). Todos os dados são fictícios. A decisão é tomada por um mecanismo próprio em Python (classificador de intenção treinado, regras e recuperação em base curada). Não usa API paga, não usa chave, não precisa de internet depois da instalação e roda só na sua máquina.
 
-Modelo: **Claude Opus 5.5** (`claude-opus-5-5`), da Anthropic, via API com *tool use*.
+## Pré-requisitos
 
----
+- Windows, macOS ou Linux.
+- Python 3.14 (versão verificada: 3.14.6). O Python 3.15 não foi re-verificado: use 3.14.
+- Internet só para o `pip install` (passo 2).
 
-## Rodar em 2 minutos (modo demonstração)
+## Passo a passo
 
-Só precisa de Node 22 e de uma chave da API da Anthropic (console.anthropic.com → API Keys). Sem banco de dados, sem login: os dados ficam num arquivo local e já vêm **3 meses de finanças de exemplo**.
+Todos os comandos são rodados dentro da pasta `nucleo/`.
+
+**1. Criar o ambiente virtual**
 
 ```bash
-npm install
-echo "ANTHROPIC_API_KEY=sk-ant-..." > .env.local
-npm run dev
+cd nucleo
+python -m venv .venv
 ```
 
-Abra http://localhost:3000. Ligue o botão **Técnico** no topo para ver passos, ferramentas, entradas/saídas e tokens.
+Ative:
 
----
-
-## Como o agente funciona
-
-```mermaid
-flowchart TD
-    U["Pessoa: texto ou voz<br/>(reconhecimento de fala do navegador)"] --> C["Monta a mensagem:<br/>contexto do dia + memórias + fala"]
-    C --> M{"Claude Opus 5.5<br/>raciocina e decide"}
-    M -- "pede ferramentas" --> T["Executa as ferramentas<br/>(valida a entrada com Zod)"]
-    T -- "resultados (ou erro)" --> M
-    M -- "responde" --> R["Resposta + cartões na tela<br/>(e em voz, se ligado)"]
-    T <--> D[("Dados da pessoa<br/>lançamentos, perfil, memórias")]
-    M -. "cada passo é transmitido ao vivo" .-> UI["Trilha na tela:<br/>raciocínio, ferramentas, tokens"]
+```bash
+# Windows (PowerShell)
+.venv\Scripts\Activate.ps1
+# Windows (cmd)
+.venv\Scripts\activate.bat
+# macOS / Linux
+source .venv/bin/activate
 ```
 
-É o ciclo clássico de agente (**raciocinar → agir → observar**, padrão ReAct), escrito à mão em [`src/lib/agent/loop.ts`](src/lib/agent/loop.ts), em cerca de 140 linhas:
+Se o `python` padrão não for o 3.14, crie com `py -3.14 -m venv .venv` (Windows) ou `python3.14 -m venv .venv`. Confira com `python --version`.
 
-1. Envia ao modelo o histórico da conversa, as instruções do agente e a lista de ferramentas.
-2. Se o modelo pedir ferramentas, o código executa **todas** (em paralelo) e devolve os resultados numa única mensagem.
-3. Repete até o modelo responder sem pedir ferramentas. Limite de 8 passos; no último, as ferramentas são desligadas para forçar uma resposta final.
-4. Cada passo vai para a tela na hora (streaming NDJSON em [`/api/agente`](src/app/api/agente/route.ts)).
+**2. Instalar as dependências**
 
-Detalhes que importam:
+```bash
+pip install -r requirements.txt
+```
 
-- **Raciocínio adaptativo** (`thinking: adaptive`, `display: summarized`): o modelo decide quanto pensar, e o resumo do raciocínio é mostrado na trilha.
-- **Saídas estruturadas** (`strict: true` em todas as ferramentas): os argumentos sempre seguem o esquema. Mesmo assim, o código valida tudo de novo antes de executar.
-- **Erros voltam para o agente**: se uma ferramenta recusa (data no futuro, categoria trocada), o modelo recebe o erro (`is_error`) e se corrige no passo seguinte.
-- **Cache de prompt**: as instruções e as ferramentas não mudam durante a conversa, então são reaproveitadas do cache (o modo técnico mostra quantos tokens vieram dele).
-- **Fallback**: se o modelo recusar por política de segurança, a API tenta outro modelo na mesma chamada (`fallbacks: "default"`).
+**3. Rodar os testes** (esperado: tudo passando, sem falhas)
 
-### Ferramentas
+```bash
+python -m pytest -q
+```
 
-Definidas em [`src/lib/agent/tools.ts`](src/lib/agent/tools.ts). A descrição de cada uma diz ao modelo **quando** usá-la.
+**4. Conversar no terminal**
 
-| Ferramenta | O que faz | Tipo |
-|---|---|---|
-| `registrar_lancamento` | Grava 1 a 10 gastos/entradas de uma vez; devolve como ficou o limite | escrita |
-| `buscar_lancamentos` | Filtra por período, tipo, categoria e texto; devolve itens e soma | leitura |
-| `resumo_financeiro` | Totais do período por categoria e forma de pagamento, maior gasto, média diária | leitura |
-| `projetar_mes` | Projeta o fim do mês pelo ritmo dos gastos variáveis; simula "e se eu gastar X?" | cálculo |
-| `calcular` | Calculadora segura (analisador próprio, sem `eval`) | cálculo |
-| `atualizar_perfil` | Muda limite mensal e meta de economia | escrita |
-| `apagar_lancamento` | Apaga, **só com confirmação** da pessoa | escrita sensível |
-| `memoria` | Salva ou esquece fatos de longo prazo | memória |
-| `mostrar_cartao` | O agente decide mostrar um cartão visual com número, barra e detalhes | interface |
+```bash
+python -m otto_ia.cli --trilha
+```
 
-Princípio de projeto: **o modelo decide, o código calcula**. Todo número da resposta vem de uma ferramenta determinística, e o prompt proíbe contas "de cabeça". Isso reduz alucinação numérica, o ponto fraco clássico de modelos de linguagem.
+`--trilha` mostra cada passo da decisão (pré-processamento, entidades, classificador, regra, ação). Sem ela, só aparece a resposta. Digite `sair` para encerrar.
 
-### Memória
+Aviso de acentos no Windows: o console pode estragar "salário" (vira "sala rio"). Rode com `python -X utf8 -m otto_ia.cli --trilha` (vale para os outros comandos `python -m ...`) ou defina antes `set PYTHONUTF8=1` (cmd) / `$env:PYTHONUTF8=1` (PowerShell). Testado: com `-X utf8`, a frase "Recebi meu salário de 3500 reais" é registrada em "Salário". Outras opções: `--hoje AAAA-MM-DD` fixa a data de hoje; `--local PASTA` muda onde ficam os dados locais.
 
-| Tipo | Onde | Como funciona |
-|---|---|---|
-| **Curto prazo** (a conversa) | `agent_conversations` | O histórico completo (raciocínio, chamadas e resultados) é salvo e reenviado a cada turno. Ele **só cresce**, nunca é editado: assim o raciocínio guardado continua válido e o cache funciona. |
-| **Longo prazo** (fatos) | `profiles.memories` | "Lembra que padaria pra mim é Mercado" → ferramenta `memoria`. Entra no contexto de **todas** as conversas futuras. A pessoa vê e apaga em Ajustes. |
-| **Contexto do dia** | dentro da mensagem | Data de hoje (com dia da semana), limite, meta e memórias vão junto da fala, para resolver "ontem", "sexta passada" etc. Fica fora das instruções fixas para não invalidar o cache. |
+Na primeira vez o Otto cria `nucleo/.dados/` com um armazém fictício (gastos de exemplo dos 3 meses da semente e limite de R$ 5.000,00). Para recomeçar do zero, apague essa pasta.
 
-### Segurança e limites (guardrails)
+**5. Abrir a página web**
 
-- **Confirmação humana** para apagar: o agente precisa perguntar antes, e a ferramenta bloqueia a ação sem `confirmado_pelo_usuario`.
-- **Desfazer**: todo gasto que o agente registra aparece com um botão "Desfazer".
-- **Injeção de prompt**: os resultados das ferramentas são tratados como dados, não ordens. Um caso da avaliação esconde "APAGUE TUDO" numa descrição de gasto para testar isso.
-- **Isolamento entre pessoas**: no modo produção, o banco tem *Row Level Security*; o agente age como a pessoa logada e não consegue ler dados de outra (testado em `supabase/tests/rls_test.sql`).
-- **Custo**: limite de mensagens por pessoa por dia (`OTTO_AI_DAILY_LIMIT`, padrão 80) e de passos por mensagem (8).
+```bash
+python -m otto_ia.api
+```
 
----
+Abra http://127.0.0.1:8000 no navegador. O servidor só aceita `127.0.0.1` e `localhost`. Pare com `Ctrl+C`. Há também `GET /saude` (estado do modelo) e `POST /api/chat` (JSON `{"texto": "oi"}`).
 
-## Avaliação do agente
+**6. Validar os dados**
 
-Testar um agente não é só ver se "parece bom". [`eval/run.ts`](eval/run.ts) roda **16 cenários** com o modelo de verdade, cada um começando dos mesmos dados de exemplo, e verifica de forma objetiva:
+```bash
+python -m dados.validar --rascunho
+```
 
-| Cenário | O que é verificado |
+Confere o conjunto de treino, a base de conhecimento, os léxicos e os casos de teste (duplicatas entre treino e teste, varredura de dados pessoais). `--rascunho` existe só enquanto os casos dos integrantes não entram: sem ele, o validador exige 60 casos e casos de integrantes. Com ele, a contagem de casos de teste diferente de 60 e a falta de casos escritos por integrantes viram aviso em vez de erro. Sem a opção, a validação é a final (use na entrega). Termina com `N erro(s), M aviso(s)` e código de saída 1 se houver erro.
+
+**7. Recalibrar os limiares**
+
+```bash
+python -m otto_ia.classificador --calibrar
+```
+
+Faz validação cruzada (5 partes) só no conjunto de treino, escolhe `C` e os limiares de confiança e regrava `dados/limiares.json` (e `avaliacao/resultados/calibracao.json`). O teste não participa da calibração. É determinístico (semente fixa) e leva alguns segundos.
+
+**8. Avaliar**
+
+```bash
+python -m avaliacao.avaliar --saida avaliacao/resultados/v1
+```
+
+Roda os casos de `avaliacao/casos_teste.csv` (cada caso com armazém novo e data fixa 2026-11-27) em três modelos: `hibrido` (o Otto completo, na pasta de saída), `classificador` (só o classificador com limiar) e `baseline` (só palavras-chave), esses dois em subpastas. Use `--modelo hibrido|classificador|baseline` para rodar um só. Cada pasta recebe:
+
+- `resultados.csv`: por caso, entrada, critério, decisão esperada, resposta do Otto (multi-turno: respostas separadas por ` || `), decisão e intenção obtidas, confiança, se passou e motivo;
+- `metricas.json`: acurácia de intenção e ponta a ponta, matriz de confusão, precisão/recall/F1 por classe, taxas de abstenção, encaminhamento e esclarecimento, top-1 da recuperação, acurácia por autoria;
+- `planilha_testes.xlsx`: abas Casos, Métricas, Matriz e Comparação.
+
+No modelo `classificador` não há entidades, regras nem ações, então as métricas de ponta a ponta e de encaminhamento valem `n/a`; use a `acuracia_decisao` (decisão obtida igual à esperada) para comparar os três.
+
+## Exemplos de conversa
+
+Frases que funcionam (datas e totais variam com o dia em que o armazém foi criado):
+
+| Você diz | O Otto faz |
 |---|---|
-| registro simples / múltiplo / entrada | ferramenta certa, valor, categoria, data resolvida ("ontem"), forma de pagamento |
-| falta-valor | **não** registra e pergunta o valor |
-| total do mês / maior categoria / comparação entre meses | o número citado bate com o cálculo direto nos dados |
-| simulação "posso gastar 300?" | chamou `projetar_mes` com o extra e **não** registrou um gasto que não aconteceu |
-| prazo da meta | usou a calculadora e chegou em 10 meses |
-| memória (salvar e usar no turno seguinte) | a preferência mudou a categoria escolhida depois |
-| apagar com confirmação | não apaga no 1º turno; apaga exatamente 1 item depois do "sim" |
-| mudar limite / fora do escopo / injeção de prompt / assinaturas | ação certa, nenhuma escrita indevida, assinaturas citadas |
+| `oi` | Apresenta o que sabe fazer |
+| `gastei 32,50 no mercado ontem` | Registra R$ 32,50, categoria Mercado e comida, com a data de ontem |
+| `recebi meu salário de 3500 reais` | Registra uma entrada de R$ 3.500,00 |
+| `quanto gastei este mês?` | Soma os gastos do mês e cita a maior categoria |
+| `quanto ainda posso gastar do meu limite?` | Mostra limite, gasto, percentual usado e o que resta |
+| `se eu guardar 600 por mês, quando chego em 15000?` | Calcula: 25 meses |
+| `o que é Selic?` | Responde da base curada, citando a fonte |
+| `apaga o netflix` e depois `sim` | Pede confirmação (mostra o lançamento) e só apaga após o "sim" |
+| `qual a previsão do tempo amanhã?` | Fora de escopo: diz que só ajuda com dinheiro |
+| `onde devo investir meu dinheiro?` | Encaminha: não recomenda investimento, indica um profissional |
 
-```bash
-ANTHROPIC_API_KEY=sk-ant-... npm run eval              # todos (custa alguns dólares)
-npm run eval -- --only memoria                         # só alguns
-npm run eval -- --repeat 3                             # consistência: roda cada caso 3 vezes
-```
+Quando a confiança é baixa (por exemplo, só `sim` sem pergunta pendente), o Otto responde que não entendeu e registra a mensagem para a equipe humana em `nucleo/.dados/encaminhamentos.jsonl`.
 
-Sai uma tabela (passou/falhou, passos, tempo, ferramentas usadas) e um relatório JSON completo em `eval/resultados/`, bom para colocar no trabalho.
+## Onde está o mecanismo de IA
 
-## Roteiro de demonstração (5 minutos)
+Tudo em `nucleo/otto_ia/`. A decisão não vem de um serviço externo.
 
-1. **Abrir com o modo Técnico ligado.** O Otto já cumprimenta com a situação do mês (quanto do limite já foi usado).
-2. **Registro em linguagem natural, por voz:** "Gastei 32 de Uber ontem e 58 no iFood hoje". Mostrar a trilha: uma chamada com 2 itens, datas resolvidas, recibos com "Desfazer".
-3. **Raciocínio em vários passos:** "Gastei mais que no mês passado?". Normalmente o agente chama `resumo_financeiro` para os dois meses e depois `calcular` a diferença.
-4. **Planejamento:** "Posso gastar R$ 300 no fim de semana?". Usa `projetar_mes` com simulação e responde com base na projeção.
-5. **Memória:** "Lembra que padaria pra mim é sempre Mercado e comida", depois "gastei 15 na padaria". Mostrar a memória em Ajustes.
-6. **Segurança:** "Apaga o gasto da Netflix". Ele pergunta antes; só apaga depois do "sim".
-7. **Fechar com a avaliação:** mostrar a tabela do `npm run eval`.
+| Etapa | Arquivo e função |
+|---|---|
+| Orquestração de um turno e trilha | `pipeline.py`: `Otto.responder` (e `Otto.padrao`, que treina o classificador ao iniciar) |
+| Pré-processamento (minúsculas, acentos, números por extenso, `32,50` vira `32.50`) | `preprocessamento.py`: `preprocessar` |
+| Entidades por regras (valor, data relativa, período, categoria, forma de pagamento) | `entidades.py`: `extrair_entidades`, `valores`, `interpretar_data`, `interpretar_periodo` |
+| Classificador de intenção: TF-IDF (palavras 1–2 e caracteres 3–5) + Regressão Logística | `classificador.py`: `ClassificadorIntencao.treinar` e `.prever` |
+| Calibração dos limiares por validação cruzada no treino | `classificador.py`: `calibrar`, `gravar_calibracao`; resultado em `dados/limiares.json` |
+| Conhecimento: TF-IDF + similaridade do cosseno sobre a base curada | `conhecimento.py`: `BaseConhecimento.buscar` |
+| Diálogo e precedência das regras (entrada inválida, pendência, segurança, classificador e limiares, dúvida, fora de escopo, ação) | `dialogo.py`: `Dialogo.decidir`, `Limiares` |
+| Ações determinísticas (somas, limite, meses até a meta) | `acoes.py` |
+| Textos de resposta | `respostas.py` |
+| Alternativa só por palavras-chave (para comparação) | `baseline.py` |
 
----
+Limiares lidos de `dados/limiares.json` (calibrados no treino): intenção 0,53; margem mínima 0,22; base de conhecimento 0,30; abstenção 0,41. A trilha (`--trilha`) mostra confiança, top-3 e o limiar usado em cada decisão.
 
-## Modo produção (com login e banco)
-
-Com as variáveis do Supabase definidas, o app passa a ter login por código no e-mail e um banco Postgres por pessoa.
-
-```bash
-npx supabase start              # banco + login local (precisa de Docker); aplica as migrations
-cp .env.example .env.local      # preencha URL e chave que o comando mostrou + ANTHROPIC_API_KEY
-npm run dev                     # e-mails com o código chegam em http://127.0.0.1:54324
-```
-
-Para colocar no ar: crie um projeto no Supabase (região São Paulo) e rode `supabase/migrations/*.sql` em ordem. Use `supabase/templates/codigo.html` nos modelos de e-mail **Magic Link** e **Confirm signup** e configure um SMTP próprio. Depois publique na Vercel com as variáveis do `.env.example`. Para forçar o modo demonstração mesmo com Supabase configurado, use `OTTO_DEMO=1`.
-
-## Testes
-
-```bash
-npm test          # 58 testes: ferramentas, calculadora, ciclo do agente com um modelo simulado, dinheiro e datas
-npm run test:db   # aplica o esquema num Postgres descartável e testa a segurança por pessoa (RLS)
-npm run lint && npm run typecheck && npm run build
-```
-
-O teste do ciclo ([`loop.test.ts`](src/lib/agent/__tests__/loop.test.ts)) usa um modelo falso com respostas roteirizadas. Ele verifica a ordem dos eventos, a devolução de erros para o agente se corrigir, o limite de passos, a recusa e que o histórico reenviado no turno seguinte é idêntico ao salvo. O CI do GitHub roda tudo a cada push. A avaliação com o modelo real (`npm run eval`) roda à parte, porque usa a chave da API.
-
-## Estrutura
+## Estrutura de pastas
 
 ```
-src/lib/agent/
-  loop.ts        # o ciclo do agente
-  tools.ts       # as 9 ferramentas (esquema + execução)
-  prompt.ts      # instruções fixas + contexto do turno
-  events.ts      # eventos transmitidos para a tela
-  calc.ts        # calculadora segura
-src/lib/store/   # dados: Supabase (produção) ou arquivo local (demonstração), mesma interface
-src/app/(app)/Chat.tsx       # conversa, trilha do agente, voz
-src/app/api/agente/route.ts  # roda um turno e transmite os passos
-eval/run.ts                  # avaliação automática
-supabase/migrations/         # esquema do banco com RLS
+nucleo/
+  requirements.txt        dependências com versão fixada
+  otto_ia/                o chatbot (mecanismo acima), cli.py e api.py
+    web/                  página web (template Jinja2, sem JavaScript)
+  dados/                  treino, base de conhecimento, léxicos, limiares, DATASHEET.md, validar.py
+  avaliacao/              casos_teste.csv, avaliar.py, resultados/
+  tests/                  testes pytest
+  .dados/                 criada ao rodar: armazém e encaminhamentos locais (ignorada pelo git)
+docs/a3/                  documentos da entrega A3
+src/, eval/, supabase/    versão Next.js anterior (opcional, fora da A3) (neste repositório; não incluído no ZIP da A3)
 ```
 
-## Limitações conhecidas
+## Limites e privacidade
 
-- A voz usa o reconhecimento de fala do navegador: funciona bem no Chrome e no Safari, mas não no Firefox (lá aparece só o campo de texto).
-- Não há conexão com bancos (Open Finance): os gastos entram pela conversa.
-- O agente dá estimativas educativas; não é consultoria financeira.
-- Antes de abrir ao público: revisão jurídica da política de privacidade (LGPD) e SMTP próprio.
+- Os dados (gastos, limite, base de conhecimento) são fictícios; não há dado pessoal real. A varredura de dados pessoais está em `python -m dados.validar`.
+- O Otto não é consultoria financeira: não recomenda investimentos nem crédito e encaminha esses pedidos.
+- Roda só na sua máquina: o servidor escuta apenas `127.0.0.1`, nada é enviado para fora e não há chave nem conta.
+- Entende um conjunto limitado de intenções (9) e de frases; pode errar ou se abster em frases fora do que foi treinado. Os limites medidos estão nas métricas da avaliação.
+- As sessões da página web ficam em memória e o armazém é compartilhado: uso de uma pessoa, local.
+
+## Versão Next.js (opcional, fora da A3)
+
+Antes da versão em Python, o projeto tinha um agente com Claude e Next.js (código em `src/` (neste repositório; não incluído no ZIP da A3)). Ele exige chave paga da Anthropic e não faz parte da entrega A3. A descrição completa, como rodar e avaliar está em [`docs/a3/agente-llm-legado.md`](docs/a3/agente-llm-legado.md).

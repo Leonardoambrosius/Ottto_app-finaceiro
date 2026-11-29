@@ -1,0 +1,10 @@
+{
+  "_autoria": "rascunho gerado por IA (agente dev), a revisar pelo integrante I",
+  "_formato": "chave de METHODS em src/lib/categories.ts -> palavras ou frases sem acento",
+  "pix": ["pix", "chave pix", "pixei"],
+  "cartao_credito": ["cartao de credito", "credito", "no cartao", "cartao", "parcelado", "fatura"],
+  "cartao_debito": ["cartao de debito", "debito"],
+  "dinheiro": ["dinheiro", "em especie", "especie", "na mao", "cash", "dinheiro vivo"],
+  "boleto": ["boleto", "codigo de barras"],
+  "outro": ["vale refeicao", "vale alimentacao", "ted", "doc", "transferencia", "cheque"]
+}

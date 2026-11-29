@@ -1,0 +1,185 @@
+{
+ "modelo": "classificador",
+ "n_casos": 30,
+ "acuracia_intencao": 0.8846,
+ "acuracia_ponta_a_ponta": null,
+ "taxa_abstencao": 0.1333,
+ "taxa_encaminhamento": null,
+ "taxa_esclarecimento": 0.1333,
+ "recuperacao_top1_acima_limiar": 1.0,
+ "recuperacao_top1_n": 1,
+ "acuracia_decisao": 0.7083,
+ "acuracia_decisao_n": 24,
+ "acuracia_por_autor": {
+  "agente:qa": {
+   "n": 30,
+   "acuracia": null
+  }
+ },
+ "matriz": {
+  "apagar_lancamento": {
+   "apagar_lancamento": 2,
+   "consultar_gastos": 0,
+   "consultar_limite": 0,
+   "duvida_financeira": 0,
+   "fora_escopo": 0,
+   "registrar_entrada": 0,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 0,
+   "simular_meta": 0,
+   "(abstenção)": 0
+  },
+  "consultar_gastos": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 3,
+   "consultar_limite": 0,
+   "duvida_financeira": 0,
+   "fora_escopo": 0,
+   "registrar_entrada": 0,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 0,
+   "simular_meta": 0,
+   "(abstenção)": 0
+  },
+  "consultar_limite": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 0,
+   "consultar_limite": 1,
+   "duvida_financeira": 0,
+   "fora_escopo": 0,
+   "registrar_entrada": 0,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 0,
+   "simular_meta": 0,
+   "(abstenção)": 0
+  },
+  "duvida_financeira": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 0,
+   "consultar_limite": 0,
+   "duvida_financeira": 1,
+   "fora_escopo": 0,
+   "registrar_entrada": 0,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 0,
+   "simular_meta": 0,
+   "(abstenção)": 0
+  },
+  "fora_escopo": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 0,
+   "consultar_limite": 0,
+   "duvida_financeira": 0,
+   "fora_escopo": 5,
+   "registrar_entrada": 0,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 0,
+   "simular_meta": 0,
+   "(abstenção)": 0
+  },
+  "registrar_entrada": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 0,
+   "consultar_limite": 0,
+   "duvida_financeira": 0,
+   "fora_escopo": 0,
+   "registrar_entrada": 2,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 0,
+   "simular_meta": 0,
+   "(abstenção)": 0
+  },
+  "registrar_gasto": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 2,
+   "consultar_limite": 0,
+   "duvida_financeira": 0,
+   "fora_escopo": 0,
+   "registrar_entrada": 0,
+   "registrar_gasto": 7,
+   "saudacao_ajuda": 0,
+   "simular_meta": 0,
+   "(abstenção)": 1
+  },
+  "saudacao_ajuda": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 0,
+   "consultar_limite": 0,
+   "duvida_financeira": 0,
+   "fora_escopo": 0,
+   "registrar_entrada": 0,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 1,
+   "simular_meta": 0,
+   "(abstenção)": 0
+  },
+  "simular_meta": {
+   "apagar_lancamento": 0,
+   "consultar_gastos": 0,
+   "consultar_limite": 0,
+   "duvida_financeira": 0,
+   "fora_escopo": 0,
+   "registrar_entrada": 0,
+   "registrar_gasto": 0,
+   "saudacao_ajuda": 0,
+   "simular_meta": 1,
+   "(abstenção)": 0
+  }
+ },
+ "por_classe": {
+  "apagar_lancamento": {
+   "precisao": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "suporte": 2
+  },
+  "consultar_gastos": {
+   "precisao": 0.6,
+   "recall": 1.0,
+   "f1": 0.75,
+   "suporte": 3
+  },
+  "consultar_limite": {
+   "precisao": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "suporte": 1
+  },
+  "duvida_financeira": {
+   "precisao": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "suporte": 1
+  },
+  "fora_escopo": {
+   "precisao": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "suporte": 5
+  },
+  "registrar_entrada": {
+   "precisao": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "suporte": 2
+  },
+  "registrar_gasto": {
+   "precisao": 1.0,
+   "recall": 0.7,
+   "f1": 0.8235,
+   "suporte": 10
+  },
+  "saudacao_ajuda": {
+   "precisao": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "suporte": 1
+  },
+  "simular_meta": {
+   "precisao": 1.0,
+   "recall": 1.0,
+   "f1": 1.0,
+   "suporte": 1
+  }
+ }
+}

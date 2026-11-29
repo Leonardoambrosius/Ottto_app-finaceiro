@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otto</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #f6f7f9; color: #1a1a1a; margin: 0; }
+  main { max-width: 760px; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.4rem; }
+  .msg { background: #fff; border: 1px solid #d0d4da; border-radius: 8px; padding: .75rem 1rem; margin: .75rem 0; }
+  .eu { color: #0b3d91; font-weight: 600; }
+  .otto { margin-top: .5rem; }
+  details { margin-top: .5rem; }
+  summary { cursor: pointer; color: #0b3d91; }
+  table { border-collapse: collapse; width: 100%; font-size: .85rem; margin-top: .4rem; }
+  th, td { border: 1px solid #d0d4da; padding: .3rem .5rem; text-align: left; vertical-align: top; word-break: break-word; }
+  th { background: #eef0f3; }
+  form { display: flex; gap: .5rem; flex-wrap: wrap; align-items: end; margin-top: 1rem; }
+  label { display: block; font-weight: 600; width: 100%; }
+  input[type=text] { flex: 1; min-width: 12rem; padding: .6rem; font-size: 1rem; border: 1px solid #5b6270; border-radius: 6px; }
+  button { padding: .6rem 1.2rem; font-size: 1rem; background: #0b3d91; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
+  input:focus, button:focus, summary:focus, #ultima:focus { outline: 3px solid #0b2a63; outline-offset: 2px; }
+  .erro { background: #fdecea; color: #8a1c10; border: 1px solid #8a1c10; border-radius: 6px; padding: .5rem 1rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Otto, seu assistente financeiro</h1>
+  <div aria-live="polite" id="conversa">
+    {% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+    {% for t in historico %}
+    <section class="msg"{% if loop.last %} id="ultima" tabindex="-1"{% endif %}>
+      <div class="eu">Você: {{ t.usuario }}</div>
+      <div class="otto">Otto: {{ t.texto }}</div>
+      <details>
+        <summary>Trilha da decisão ({{ t.trilha|length }} passos)</summary>
+        <table>
+          <thead><tr><th scope="col">Etapa</th><th scope="col">Detalhe</th></tr></thead>
+          <tbody>
+          {% for p in t.trilha %}
+            <tr><th scope="row">{{ p.etapa }}</th><td>{{ p.detalhe }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </details>
+    </section>
+    {% endfor %}
+  </div>
+  <form method="post" action="/enviar">
+    <label for="texto">Mensagem (até {{ limite }} caracteres)</label>
+    <input type="text" id="texto" name="texto" maxlength="{{ limite }}" required {% if not historico %}autofocus {% endif %}autocomplete="off">
+    <button type="submit">Enviar</button>
+  </form>
+  <form method="post" action="/reiniciar">
+    <button type="submit">Nova conversa</button>
+  </form>
+</main>
+</body>
+</html>

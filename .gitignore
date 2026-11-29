@@ -48,3 +48,15 @@ supabase/.temp
 # avaliação e modo demonstração
 eval/resultados/
 .data/
+
+# nucleo A3 (Python)
+nucleo/.venv/
+nucleo/.dados/
+__pycache__/
+.pytest_cache/
+
+# entrega A3 (ZIP)
+/dist/
+
+# operação interna (não publicar)
+/operacao/
